@@ -1,2 +1,13 @@
-# baukugai-list-wechat
+# bakugai-list-wechat
+
 アプリの名前は 爆买清单。wechatのミニプログラムを作成するためのリポジトリ。
+
+自分と家族で共有する買い物リスト。日本⇔中国で持って帰るものについて、
+家族からの依頼を集め、購入状況をリアルタイムに共有する。
+
+## ドキュメント
+
+- [仕様書](docs/spec.md) — 何を作るか
+- [ADR](docs/adr.md) — 設計判断の記録
+- [開発手順](docs/development.md) — 環境構築と開発の流れ
+- [デプロイ手順](docs/deployment.md) — 登録・体験版・公開の手順
