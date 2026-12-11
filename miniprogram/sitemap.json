@@ -1,0 +1,1 @@
+{ "desc": "爆买清单", "rules": [{ "action": "disallow", "page": "*" }] }

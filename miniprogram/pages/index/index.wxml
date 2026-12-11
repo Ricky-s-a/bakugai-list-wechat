@@ -1,0 +1,40 @@
+<view class="container">
+  <view class="tabs">
+    <view class="tab {{direction === 'jp2cn' ? 'active' : ''}}"
+          data-direction="jp2cn" bindtap="switchDirection">日本 → 中国</view>
+    <view class="tab {{direction === 'cn2jp' ? 'active' : ''}}"
+          data-direction="cn2jp" bindtap="switchDirection">中国 → 日本</view>
+  </view>
+
+  <view class="add-form">
+    <input class="name-input" placeholder="想买什么？" value="{{newName}}"
+           bindinput="onNameInput" confirm-type="done" bindconfirm="addItem" />
+    <input class="quantity-input" type="number" value="{{newQuantity}}"
+           bindinput="onQuantityInput" />
+    <button class="add-button" bindtap="addItem">添加</button>
+  </view>
+
+  <view wx:if="{{visibleItems.length === 0}}" class="empty">还没有要买的东西</view>
+  <view wx:for="{{visibleItems}}" wx:key="id" class="item">
+    <view class="check" data-id="{{item.id}}" bindtap="togglePurchased"></view>
+    <view class="item-main">
+      <view class="item-name">{{item.name}} × {{item.quantity}}</view>
+      <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
+    </view>
+    <view wx:if="{{item.requestedPrice}}" class="price">
+      约 {{item.requestedPrice}}{{directions[direction].currency}}
+    </view>
+  </view>
+
+  <view wx:if="{{purchasedItems.length > 0}}" class="section-title">已购买</view>
+  <view wx:for="{{purchasedItems}}" wx:key="id" class="item purchased">
+    <view class="check checked" data-id="{{item.id}}" bindtap="togglePurchased">✓</view>
+    <view class="item-main">
+      <view class="item-name">{{item.name}} × {{item.quantity}}</view>
+      <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
+    </view>
+    <view wx:if="{{item.purchasedPrice}}" class="price">
+      {{item.purchasedPrice}}{{directions[direction].currency}}
+    </view>
+  </view>
+</view>
