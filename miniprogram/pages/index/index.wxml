@@ -17,7 +17,7 @@
   <view wx:if="{{visibleItems.length === 0}}" class="empty">还没有要买的东西</view>
   <view wx:for="{{visibleItems}}" wx:key="id" class="item">
     <view class="check" data-id="{{item.id}}" bindtap="togglePurchased"></view>
-    <view class="item-main">
+    <view class="item-main" data-id="{{item.id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}} × {{item.quantity}}</view>
       <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
     </view>
@@ -29,12 +29,49 @@
   <view wx:if="{{purchasedItems.length > 0}}" class="section-title">已购买</view>
   <view wx:for="{{purchasedItems}}" wx:key="id" class="item purchased">
     <view class="check checked" data-id="{{item.id}}" bindtap="togglePurchased">✓</view>
-    <view class="item-main">
+    <view class="item-main" data-id="{{item.id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}} × {{item.quantity}}</view>
       <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
     </view>
     <view wx:if="{{item.purchasedPrice}}" class="price">
       {{item.purchasedPrice}}{{directions[direction].currency}}
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{editing}}" class="sheet-mask" bindtap="closeEdit">
+  <view class="sheet" catchtap="">
+    <view class="sheet-title">编辑</view>
+    <view class="field">
+      <view class="field-label">商品名</view>
+      <input class="field-input" value="{{editing.name}}" data-field="name"
+             bindinput="onEditInput" placeholder="想买什么？" />
+    </view>
+    <view class="field">
+      <view class="field-label">数量</view>
+      <input class="field-input" type="number" value="{{editing.quantity}}"
+             data-field="quantity" bindinput="onEditInput" />
+    </view>
+    <view class="field">
+      <view class="field-label">备注</view>
+      <input class="field-input" value="{{editing.memo}}" data-field="memo"
+             bindinput="onEditInput" placeholder="颜色、尺寸、口味等" />
+    </view>
+    <view class="field">
+      <view class="field-label">请求价格（{{directions[direction].currency}}）</view>
+      <input class="field-input" type="digit" value="{{editing.requestedPrice}}"
+             data-field="requestedPrice" bindinput="onEditInput" placeholder="可留空" />
+    </view>
+    <view class="field">
+      <view class="field-label">购买价格（{{directions[direction].currency}}）</view>
+      <input class="field-input" type="digit" value="{{editing.purchasedPrice}}"
+             data-field="purchasedPrice" bindinput="onEditInput" placeholder="买到后再填" />
+    </view>
+    <view class="field-note">{{editing.requester}} 请求</view>
+    <view class="sheet-actions">
+      <button class="delete-button" bindtap="deleteItem">删除</button>
+      <button class="cancel-button" bindtap="closeEdit">取消</button>
+      <button class="save-button" bindtap="saveEdit">保存</button>
     </view>
   </view>
 </view>
