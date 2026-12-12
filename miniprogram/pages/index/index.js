@@ -25,6 +25,7 @@ Page({
     defaultItems: defaults.defaultsFor('jp2cn'),
     suggestions: [],
     pendingPhoto: '',
+    inputFocused: false,
     newQuantity: '1',
     editing: null
   },
@@ -80,6 +81,12 @@ Page({
     const delta = parseInt(e.currentTarget.dataset.delta, 10) || 0;
     const item = this.data.items.find(i => i._id === id);
     if (item) store.updateItem(id, progress.applyDelta(item, delta));
+  },
+
+  onNameFocus() { this.setData({ inputFocused: true }); },
+  onNameBlur() {
+    // チップのタップを先に処理させるため少し遅らせて隠す
+    setTimeout(() => this.setData({ inputFocused: false }), 200);
   },
 
   onNameInput(e) {
