@@ -3,7 +3,7 @@
 //
 // コレクション: items
 //   { groupId, direction: 'jp2cn'|'cn2jp', name, quantity, memo,
-//     requester, requestedPrice, purchasedPrice, purchased, purchasedQuantity,
+//     requester, requestedPrice, purchasedPrice, purchased, purchasedQuantity, photo,
 //     createdAt, updatedAt }
 // 権限は「グループメンバーのみ読み書き可」を想定（設定手順は docs/development.md）。
 const config = require('../config.js');
@@ -101,6 +101,19 @@ function getOpenId() {
     .then(res => res.result && res.result.openid);
 }
 
+// 写真をアップロードして保存先を返す（#8）。
+// クラウド時は云存储の fileID、ローカル時は一時パスをそのまま返す
+// （一時パスは再起動で消える。実保存は云开发有効化後）。
+function uploadPhoto(tempPath) {
+  if (!isCloud()) return Promise.resolve(tempPath);
+  const ext = (tempPath.match(/\.(\w+)$/) || [])[1] || 'jpg';
+  const cloudPath = 'photos/' + Date.now() + '-' +
+    Math.random().toString(36).slice(2, 8) + '.' + ext;
+  return wx.cloud.uploadFile({ cloudPath, filePath: tempPath })
+    .then(res => res.fileID);
+}
+
 module.exports = {
-  isCloud, subscribeItems, addItem, updateItem, removeItem, getOpenId
+  isCloud, subscribeItems, addItem, updateItem, removeItem, getOpenId,
+  uploadPhoto
 };

@@ -24,6 +24,7 @@ Page({
     newName: '',
     defaultItems: defaults.defaultsFor('jp2cn'),
     suggestions: [],
+    pendingPhoto: '',
     newQuantity: '1',
     editing: null
   },
@@ -112,13 +113,41 @@ Page({
       return;
     }
     const quantity = parseInt(this.data.newQuantity, 10) || 1;
+    const photo = this.data.pendingPhoto;
     // TODO(#5): requester 改为当前成员的显示名
-    store.addItem({
+    const add = photoValue => store.addItem({
       direction: this.data.direction, name, quantity,
       memo: '', requester: '我', requestedPrice: null, purchasedPrice: null,
-      purchased: false, purchasedQuantity: 0
+      purchased: false, purchasedQuantity: 0, photo: photoValue || ''
     });
-    this.setData({ newName: '', newQuantity: '1', suggestions: [] });
+    if (photo) {
+      store.uploadPhoto(photo).then(add)
+        .catch(() => wx.showToast({ title: '照片上传失败', icon: 'none' }));
+    } else {
+      add('');
+    }
+    this.setData({ newName: '', newQuantity: '1', suggestions: [], pendingPhoto: '' });
+  },
+
+  // 写真を選ぶ（#8）。撮影・アルバム両対応
+  choosePhoto(e) {
+    const target = e.currentTarget.dataset.target;
+    wx.chooseMedia({
+      count: 1, mediaType: ['image'], sourceType: ['album', 'camera'],
+      success: res => {
+        const path = res.tempFiles[0].tempFilePath;
+        if (target === 'edit') {
+          this.setData({ 'editing.photo': path, 'editing.photoChanged': true });
+        } else {
+          this.setData({ pendingPhoto: path });
+        }
+      }
+    });
+  },
+
+  previewPhoto(e) {
+    const url = e.currentTarget.dataset.url;
+    if (url) wx.previewImage({ urls: [url], current: url });
   },
 
   // 点击条目打开编辑面板：名称、数量、备注、请求价格、购买价格都可修改（#6, #7 的 UI 部分）
@@ -134,7 +163,9 @@ Page({
         memo: item.memo || '',
         requestedPrice: item.requestedPrice == null ? '' : String(item.requestedPrice),
         purchasedPrice: item.purchasedPrice == null ? '' : String(item.purchasedPrice),
-        requester: item.requester
+        requester: item.requester,
+        photo: item.photo || '',
+        photoChanged: false
       }
     });
   },
@@ -163,7 +194,8 @@ Page({
     const qtyFields = progress.applyQuantity(item, ed.quantity);
     const bought = Math.min(
       Math.max(parseInt(ed.purchasedQuantity, 10) || 0, 0), qtyFields.quantity);
-    store.updateItem(ed.id, {
+    const save = photoValue => store.updateItem(ed.id, {
+      photo: photoValue,
       name,
       quantity: qtyFields.quantity,
       purchasedQuantity: bought,
@@ -172,6 +204,12 @@ Page({
       requestedPrice: parsePrice(ed.requestedPrice),
       purchasedPrice: parsePrice(ed.purchasedPrice)
     });
+    if (ed.photoChanged && ed.photo) {
+      store.uploadPhoto(ed.photo).then(save)
+        .catch(() => wx.showToast({ title: '照片上传失败', icon: 'none' }));
+    } else {
+      save(ed.photo || '');
+    }
     this.setData({ editing: null });
   },
 
