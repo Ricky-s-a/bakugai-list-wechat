@@ -121,6 +121,9 @@ Page({
     this.setData({ ['editing.' + field]: e.detail.value });
   },
 
+  // 編集パネル内のタップがマスク（閉じる）に伝わらないようにする
+  noop() {},
+
   closeEdit() {
     this.setData({ editing: null });
   },
