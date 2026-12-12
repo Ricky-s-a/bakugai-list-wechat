@@ -4,5 +4,8 @@
 module.exports = {
   cloudEnvId: '',
   // 家族グループ ID。招待制グループ（#5）実装までは固定値を使う。
-  groupId: 'family'
+  groupId: 'family',
+  // 订阅消息テンプレートID（#10）。公众平台で申請したらここに入れる。
+  // 空の間は通知ボタン自体を表示しない。
+  subscribeTemplateId: ''
 };

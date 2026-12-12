@@ -13,6 +13,9 @@
            bindinput="onQuantityInput" />
     <button class="add-button" bindtap="addItem">添加</button>
   </view>
+  <view wx:if="{{notifyEnabled}}" class="photo-row">
+    <view class="photo-button" bindtap="requestNotify">开启新请求通知</view>
+  </view>
   <view class="photo-row">
     <view class="photo-button" data-target="new" bindtap="choosePhoto">＋ 照片</view>
     <image wx:if="{{pendingPhoto}}" class="thumb" src="{{pendingPhoto}}"
@@ -42,7 +45,7 @@
            mode="aspectFill" data-url="{{item.photo}}" catchtap="previewPhoto" />
     <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}} × {{item.quantity}}</view>
-      <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
+      <view class="item-sub">{{item.requester}}<text wx:if="{{item.recipient}}"> → {{item.recipient}}</text><text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
     </view>
     <view class="stepper">
       <view class="step-label">已买 {{item.purchasedQuantity}}/{{item.quantity}}</view>
@@ -61,7 +64,7 @@
            mode="aspectFill" data-url="{{item.photo}}" catchtap="previewPhoto" />
     <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}} × {{item.quantity}}</view>
-      <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
+      <view class="item-sub">{{item.requester}}<text wx:if="{{item.recipient}}"> → {{item.recipient}}</text><text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
     </view>
     <view class="stepper">
       <view class="step-label">已买 {{item.purchasedQuantity}}/{{item.quantity}}</view>
@@ -112,6 +115,11 @@
       <view class="photo-button" data-target="edit" bindtap="choosePhoto">＋ 照片</view>
       <image wx:if="{{editing.photo}}" class="thumb" src="{{editing.photo}}"
              mode="aspectFill" data-url="{{editing.photo}}" bindtap="previewPhoto" />
+    </view>
+    <view class="field">
+      <view class="field-label">给谁（代买时填）</view>
+      <input class="field-input" value="{{editing.recipient}}" data-field="recipient"
+             bindinput="onEditInput" placeholder="可留空" />
     </view>
     <view class="field-note">{{editing.requester}} 请求</view>
     <view class="sheet-actions">
