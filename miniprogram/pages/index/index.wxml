@@ -52,7 +52,7 @@
 </view>
 
 <view wx:if="{{editing}}" class="sheet-mask" bindtap="closeEdit">
-  <view class="sheet" catchtap="">
+  <view class="sheet" catchtap="noop">
     <view class="sheet-title">编辑</view>
     <view class="field">
       <view class="field-label">商品名</view>
