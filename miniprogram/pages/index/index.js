@@ -3,6 +3,7 @@
 const store = require('../../utils/store.js');
 const progress = require('../../utils/progress.js');
 const defaults = require('../../utils/defaults.js');
+const history = require('../../utils/history.js');
 const DIRECTIONS = {
   jp2cn: { label: '日本 → 中国', currency: '円' },
   cn2jp: { label: '中国 → 日本', currency: '元' }
@@ -22,6 +23,7 @@ Page({
     purchasedItems: [],
     newName: '',
     defaultItems: defaults.defaultsFor('jp2cn'),
+    suggestions: [],
     newQuantity: '1',
     editing: null
   },
@@ -79,7 +81,28 @@ Page({
     if (item) store.updateItem(id, progress.applyDelta(item, delta));
   },
 
-  onNameInput(e) { this.setData({ newName: e.detail.value }); },
+  onNameInput(e) {
+    const value = e.detail.value;
+    this.setData({
+      newName: value,
+      suggestions: history.suggest(this.data.items, this.data.direction, value)
+    });
+  },
+
+  // 履歴の候補を選んで追加する（#16）。メモと依頼価格も引き継ぐ
+  addSuggestion(e) {
+    const s = this.data.suggestions[e.currentTarget.dataset.index];
+    if (!s) return;
+    // TODO(#5): requester 改为当前成员的显示名
+    store.addItem({
+      direction: this.data.direction, name: s.name,
+      quantity: parseInt(this.data.newQuantity, 10) || 1,
+      memo: s.memo, requester: '我', requestedPrice: s.requestedPrice,
+      purchasedPrice: null, purchased: false, purchasedQuantity: 0
+    });
+    this.setData({ newName: '', newQuantity: '1', suggestions: [] });
+    wx.showToast({ title: '已添加', icon: 'success' });
+  },
   onQuantityInput(e) { this.setData({ newQuantity: e.detail.value }); },
 
   addItem() {
@@ -95,7 +118,7 @@ Page({
       memo: '', requester: '我', requestedPrice: null, purchasedPrice: null,
       purchased: false, purchasedQuantity: 0
     });
-    this.setData({ newName: '', newQuantity: '1' });
+    this.setData({ newName: '', newQuantity: '1', suggestions: [] });
   },
 
   // 点击条目打开编辑面板：名称、数量、备注、请求价格、购买价格都可修改（#6, #7 的 UI 部分）
