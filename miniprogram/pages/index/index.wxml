@@ -19,7 +19,11 @@
     <view class="check" data-id="{{item._id}}" bindtap="togglePurchased"></view>
     <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}} × {{item.quantity}}</view>
-      <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
+      <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text><text wx:if="{{item.purchasedQuantity > 0}}"> · 已买 {{item.purchasedQuantity}}/{{item.quantity}}</text></view>
+    </view>
+    <view class="stepper">
+      <view class="step" data-id="{{item._id}}" data-delta="-1" bindtap="stepPurchased">−</view>
+      <view class="step" data-id="{{item._id}}" data-delta="1" bindtap="stepPurchased">＋</view>
     </view>
     <view wx:if="{{item.requestedPrice}}" class="price">
       约 {{item.requestedPrice}}{{directions[direction].currency}}
@@ -51,6 +55,11 @@
       <view class="field-label">数量</view>
       <input class="field-input" type="number" value="{{editing.quantity}}"
              data-field="quantity" bindinput="onEditInput" />
+    </view>
+    <view class="field">
+      <view class="field-label">已购买数量</view>
+      <input class="field-input" type="number" value="{{editing.purchasedQuantity}}"
+             data-field="purchasedQuantity" bindinput="onEditInput" />
     </view>
     <view class="field">
       <view class="field-label">备注</view>

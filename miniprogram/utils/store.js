@@ -3,7 +3,7 @@
 //
 // コレクション: items
 //   { groupId, direction: 'jp2cn'|'cn2jp', name, quantity, memo,
-//     requester, requestedPrice, purchasedPrice, purchased,
+//     requester, requestedPrice, purchasedPrice, purchased, purchasedQuantity,
 //     createdAt, updatedAt }
 // 権限は「グループメンバーのみ読み書き可」を想定（設定手順は docs/development.md）。
 const config = require('../config.js');
@@ -12,17 +12,17 @@ const SAMPLE_ITEMS = [
   {
     _id: 'sample-1', groupId: config.groupId, direction: 'jp2cn',
     name: '示例：眼药水', quantity: 2, memo: '清凉型', requester: '妈妈',
-    requestedPrice: 800, purchasedPrice: null, purchased: false
+    requestedPrice: 800, purchasedPrice: null, purchased: false, purchasedQuantity: 1
   },
   {
     _id: 'sample-2', groupId: config.groupId, direction: 'jp2cn',
     name: '示例：巧克力', quantity: 5, memo: '', requester: '爸爸',
-    requestedPrice: 300, purchasedPrice: 278, purchased: true
+    requestedPrice: 300, purchasedPrice: 278, purchased: true, purchasedQuantity: 5
   },
   {
     _id: 'sample-3', groupId: config.groupId, direction: 'cn2jp',
     name: '示例：茶叶', quantity: 1, memo: '龙井', requester: '我',
-    requestedPrice: 200, purchasedPrice: null, purchased: false
+    requestedPrice: 200, purchasedPrice: null, purchased: false, purchasedQuantity: 0
   }
 ];
 

@@ -1,6 +1,7 @@
 // 清单页。数据经 utils/store.js 读写：
 // 未配置云开发环境时用本地示例，配置后（#2, #3）自动切换为云数据库实时同步。
 const store = require('../../utils/store.js');
+const progress = require('../../utils/progress.js');
 const DIRECTIONS = {
   jp2cn: { label: '日本 → 中国', currency: '円' },
   cn2jp: { label: '中国 → 日本', currency: '元' }
@@ -34,10 +35,12 @@ Page({
   },
 
   refresh() {
-    const items = this.data.items.filter(i => i.direction === this.data.direction);
+    const items = this.data.items
+      .filter(i => i.direction === this.data.direction)
+      .map(i => Object.assign({}, i, { purchasedQuantity: progress.purchasedOf(i) }));
     this.setData({
-      visibleItems: items.filter(i => !i.purchased),
-      purchasedItems: items.filter(i => i.purchased)
+      visibleItems: items.filter(i => !progress.isComplete(i)),
+      purchasedItems: items.filter(i => progress.isComplete(i))
     });
   },
 
@@ -48,7 +51,15 @@ Page({
   togglePurchased(e) {
     const id = e.currentTarget.dataset.id;
     const item = this.data.items.find(i => i._id === id);
-    if (item) store.updateItem(id, { purchased: !item.purchased });
+    if (item) store.updateItem(id, progress.toggleAll(item));
+  },
+
+  // 購入済み数を増減する（#15）。全部買えたら已购买へ移る
+  stepPurchased(e) {
+    const id = e.currentTarget.dataset.id;
+    const delta = parseInt(e.currentTarget.dataset.delta, 10) || 0;
+    const item = this.data.items.find(i => i._id === id);
+    if (item) store.updateItem(id, progress.applyDelta(item, delta));
   },
 
   onNameInput(e) { this.setData({ newName: e.detail.value }); },
@@ -65,7 +76,7 @@ Page({
     store.addItem({
       direction: this.data.direction, name, quantity,
       memo: '', requester: '我', requestedPrice: null, purchasedPrice: null,
-      purchased: false
+      purchased: false, purchasedQuantity: 0
     });
     this.setData({ newName: '', newQuantity: '1' });
   },
@@ -79,6 +90,7 @@ Page({
         id: item._id,
         name: item.name,
         quantity: String(item.quantity),
+        purchasedQuantity: String(progress.purchasedOf(item)),
         memo: item.memo || '',
         requestedPrice: item.requestedPrice == null ? '' : String(item.requestedPrice),
         purchasedPrice: item.purchasedPrice == null ? '' : String(item.purchasedPrice),
@@ -104,9 +116,15 @@ Page({
       wx.showToast({ title: '请输入商品名', icon: 'none' });
       return;
     }
+    const item = this.data.items.find(i => i._id === ed.id) || {};
+    const qtyFields = progress.applyQuantity(item, ed.quantity);
+    const bought = Math.min(
+      Math.max(parseInt(ed.purchasedQuantity, 10) || 0, 0), qtyFields.quantity);
     store.updateItem(ed.id, {
       name,
-      quantity: parseInt(ed.quantity, 10) || 1,
+      quantity: qtyFields.quantity,
+      purchasedQuantity: bought,
+      purchased: bought >= qtyFields.quantity,
       memo: ed.memo.trim(),
       requestedPrice: parsePrice(ed.requestedPrice),
       purchasedPrice: parsePrice(ed.purchasedPrice)
