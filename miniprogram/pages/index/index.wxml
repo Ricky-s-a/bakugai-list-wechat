@@ -15,9 +15,9 @@
   </view>
 
   <view wx:if="{{visibleItems.length === 0}}" class="empty">还没有要买的东西</view>
-  <view wx:for="{{visibleItems}}" wx:key="id" class="item">
-    <view class="check" data-id="{{item.id}}" bindtap="togglePurchased"></view>
-    <view class="item-main" data-id="{{item.id}}" bindtap="openEdit">
+  <view wx:for="{{visibleItems}}" wx:key="_id" class="item">
+    <view class="check" data-id="{{item._id}}" bindtap="togglePurchased"></view>
+    <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}} × {{item.quantity}}</view>
       <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
     </view>
@@ -27,9 +27,9 @@
   </view>
 
   <view wx:if="{{purchasedItems.length > 0}}" class="section-title">已购买</view>
-  <view wx:for="{{purchasedItems}}" wx:key="id" class="item purchased">
-    <view class="check checked" data-id="{{item.id}}" bindtap="togglePurchased">✓</view>
-    <view class="item-main" data-id="{{item.id}}" bindtap="openEdit">
+  <view wx:for="{{purchasedItems}}" wx:key="_id" class="item purchased">
+    <view class="check checked" data-id="{{item._id}}" bindtap="togglePurchased">✓</view>
+    <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}} × {{item.quantity}}</view>
       <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
     </view>

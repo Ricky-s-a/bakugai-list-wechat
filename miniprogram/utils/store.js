@@ -1,0 +1,106 @@
+// データ層。cloudEnvId が設定されていれば云开发のデータベースを使い、
+// 未設定ならローカルのサンプルデータで動く。画面側はこの API だけを見る。
+//
+// コレクション: items
+//   { groupId, direction: 'jp2cn'|'cn2jp', name, quantity, memo,
+//     requester, requestedPrice, purchasedPrice, purchased,
+//     createdAt, updatedAt }
+// 権限は「グループメンバーのみ読み書き可」を想定（設定手順は docs/development.md）。
+const config = require('../config.js');
+
+const SAMPLE_ITEMS = [
+  {
+    _id: 'sample-1', groupId: config.groupId, direction: 'jp2cn',
+    name: '示例：眼药水', quantity: 2, memo: '清凉型', requester: '妈妈',
+    requestedPrice: 800, purchasedPrice: null, purchased: false
+  },
+  {
+    _id: 'sample-2', groupId: config.groupId, direction: 'jp2cn',
+    name: '示例：巧克力', quantity: 5, memo: '', requester: '爸爸',
+    requestedPrice: 300, purchasedPrice: 278, purchased: true
+  },
+  {
+    _id: 'sample-3', groupId: config.groupId, direction: 'cn2jp',
+    name: '示例：茶叶', quantity: 1, memo: '龙井', requester: '我',
+    requestedPrice: 200, purchasedPrice: null, purchased: false
+  }
+];
+
+let localItems = SAMPLE_ITEMS.slice();
+let localListeners = [];
+
+function isCloud() {
+  return Boolean(config.cloudEnvId && wx.cloud);
+}
+
+function notifyLocal() {
+  localListeners.forEach(cb => cb(localItems.slice()));
+}
+
+// 項目一覧を購読する。クラウド時は watch でリアルタイムに届く。
+// 戻り値は購読解除関数。
+function subscribeItems(onChange, onError) {
+  if (isCloud()) {
+    const db = wx.cloud.database();
+    const watcher = db.collection('items')
+      .where({ groupId: config.groupId })
+      .orderBy('createdAt', 'asc')
+      .watch({
+        onChange: snapshot => onChange(snapshot.docs),
+        onError: err => { if (onError) onError(err); }
+      });
+    return () => watcher.close();
+  }
+  localListeners.push(onChange);
+  onChange(localItems.slice());
+  return () => {
+    localListeners = localListeners.filter(cb => cb !== onChange);
+  };
+}
+
+function addItem(item) {
+  const data = Object.assign({}, item, {
+    groupId: config.groupId,
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  });
+  if (isCloud()) {
+    return wx.cloud.database().collection('items').add({ data });
+  }
+  localItems = localItems.concat(
+    Object.assign({ _id: 'local-' + Date.now() }, data));
+  notifyLocal();
+  return Promise.resolve();
+}
+
+function updateItem(id, fields) {
+  const data = Object.assign({}, fields, { updatedAt: Date.now() });
+  if (isCloud()) {
+    return wx.cloud.database().collection('items').doc(id).update({ data });
+  }
+  localItems = localItems.map(i =>
+    i._id === id ? Object.assign({}, i, data) : i);
+  notifyLocal();
+  return Promise.resolve();
+}
+
+function removeItem(id) {
+  if (isCloud()) {
+    return wx.cloud.database().collection('items').doc(id).remove();
+  }
+  localItems = localItems.filter(i => i._id !== id);
+  notifyLocal();
+  return Promise.resolve();
+}
+
+// 自分の openid を取得する（依頼者の自動記録・メンバー判定に使う。#5）。
+// クラウド未設定時は null。
+function getOpenId() {
+  if (!isCloud()) return Promise.resolve(null);
+  return wx.cloud.callFunction({ name: 'login' })
+    .then(res => res.result && res.result.openid);
+}
+
+module.exports = {
+  isCloud, subscribeItems, addItem, updateItem, removeItem, getOpenId
+};
