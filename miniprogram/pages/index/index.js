@@ -2,6 +2,7 @@
 // 未配置云开发环境时用本地示例，配置后（#2, #3）自动切换为云数据库实时同步。
 const store = require('../../utils/store.js');
 const progress = require('../../utils/progress.js');
+const defaults = require('../../utils/defaults.js');
 const DIRECTIONS = {
   jp2cn: { label: '日本 → 中国', currency: '円' },
   cn2jp: { label: '中国 → 日本', currency: '元' }
@@ -20,6 +21,7 @@ Page({
     visibleItems: [],
     purchasedItems: [],
     newName: '',
+    defaultItems: defaults.defaultsFor('jp2cn'),
     newQuantity: '1',
     editing: null
   },
@@ -45,7 +47,22 @@ Page({
   },
 
   switchDirection(e) {
-    this.setData({ direction: e.currentTarget.dataset.direction }, () => this.refresh());
+    const direction = e.currentTarget.dataset.direction;
+    this.setData(
+      { direction, defaultItems: defaults.defaultsFor(direction) },
+      () => this.refresh());
+  },
+
+  // デフォルトリストから選んで追加する（#17）。数量は後から編集できる
+  addDefault(e) {
+    const name = e.currentTarget.dataset.name;
+    // TODO(#5): requester 改为当前成员的显示名
+    store.addItem({
+      direction: this.data.direction, name, quantity: 1,
+      memo: '', requester: '我', requestedPrice: null, purchasedPrice: null,
+      purchased: false, purchasedQuantity: 0
+    });
+    wx.showToast({ title: '已添加', icon: 'success' });
   },
 
   togglePurchased(e) {
