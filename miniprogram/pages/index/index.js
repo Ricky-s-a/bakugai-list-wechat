@@ -172,7 +172,8 @@ Page({
         purchasedPrice: item.purchasedPrice == null ? '' : String(item.purchasedPrice),
         requester: item.requester,
         photo: item.photo || '',
-        photoChanged: false
+        photoChanged: false,
+        recipient: item.recipient || ''
       }
     });
   },
@@ -208,6 +209,7 @@ Page({
       purchasedQuantity: bought,
       purchased: bought >= qtyFields.quantity,
       memo: ed.memo.trim(),
+      recipient: ed.recipient.trim(),
       requestedPrice: parsePrice(ed.requestedPrice),
       purchasedPrice: parsePrice(ed.purchasedPrice)
     });
