@@ -4,6 +4,7 @@ const store = require('../../utils/store.js');
 const progress = require('../../utils/progress.js');
 const defaults = require('../../utils/defaults.js');
 const history = require('../../utils/history.js');
+const config = require('../../config.js');
 const DIRECTIONS = {
   jp2cn: { label: '日本 → 中国', currency: '円' },
   cn2jp: { label: '中国 → 日本', currency: '元' }
@@ -26,6 +27,7 @@ Page({
     suggestions: [],
     pendingPhoto: '',
     inputFocused: false,
+    notifyEnabled: Boolean(config.subscribeTemplateId),
     newQuantity: '1',
     editing: null
   },
@@ -136,6 +138,24 @@ Page({
     this.setData({ newName: '', newQuantity: '1', suggestions: [], pendingPhoto: '' });
   },
 
+  // 通知の同意を取る（#10）。一次性订阅は同意1回で1通送れる。
+  // 「总是保持以上选择」を選んでもらえると次回から無操作で同意が積み上がる
+  requestNotify() {
+    wx.requestSubscribeMessage({
+      tmplIds: [config.subscribeTemplateId],
+      success: res => {
+        if (res[config.subscribeTemplateId] !== 'accept') return;
+        wx.cloud.database().collection('subscriptions').add({
+          data: {
+            templateId: config.subscribeTemplateId,
+            remainingQuota: 1,
+            acceptedAt: Date.now()
+          }
+        }).then(() => wx.showToast({ title: '通知已开启', icon: 'success' }));
+      }
+    });
+  },
+
   // 写真を選ぶ（#8）。撮影・アルバム両対応
   choosePhoto(e) {
     const target = e.currentTarget.dataset.target;
@@ -172,7 +192,8 @@ Page({
         purchasedPrice: item.purchasedPrice == null ? '' : String(item.purchasedPrice),
         requester: item.requester,
         photo: item.photo || '',
-        photoChanged: false
+        photoChanged: false,
+        recipient: item.recipient || ''
       }
     });
   },
@@ -208,6 +229,7 @@ Page({
       purchasedQuantity: bought,
       purchased: bought >= qtyFields.quantity,
       memo: ed.memo.trim(),
+      recipient: ed.recipient.trim(),
       requestedPrice: parsePrice(ed.requestedPrice),
       purchasedPrice: parsePrice(ed.purchasedPrice)
     });
