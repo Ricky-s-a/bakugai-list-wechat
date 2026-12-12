@@ -3,6 +3,6 @@
   "private": true,
   "description": "爆买清单 WeChat ミニプログラム",
   "scripts": {
-    "test": "node --test tests/store.test.js"
+    "test": "node --test tests/store.test.js tests/progress.test.js"
   }
 }

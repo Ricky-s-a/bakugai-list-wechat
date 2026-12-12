@@ -27,3 +27,5 @@
 .delete-button { background: #fff; color: #e64340; }
 .cancel-button { background: #f5f5f5; color: #666; }
 .save-button { background: #07c160; color: #fff; }
+.stepper { display: flex; gap: 8rpx; margin-right: 16rpx; flex-shrink: 0; }
+.step { width: 52rpx; height: 52rpx; border: 2rpx solid #ddd; border-radius: 50%; text-align: center; line-height: 52rpx; color: #666; }
