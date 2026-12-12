@@ -15,3 +15,15 @@
 .item-main { flex: 1; }
 .item-sub { color: #999; font-size: 24rpx; margin-top: 6rpx; }
 .price { color: #666; }
+.sheet-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0,0,0,0.4); display: flex; align-items: flex-end; }
+.sheet { background: #fff; width: 100%; border-radius: 24rpx 24rpx 0 0; padding: 32rpx 24rpx 48rpx; box-sizing: border-box; }
+.sheet-title { font-size: 32rpx; font-weight: bold; margin-bottom: 24rpx; }
+.field { display: flex; align-items: center; margin-bottom: 20rpx; }
+.field-label { width: 260rpx; color: #666; flex-shrink: 0; }
+.field-input { flex: 1; background: #f5f5f5; border-radius: 12rpx; padding: 18rpx; }
+.field-note { color: #999; font-size: 24rpx; margin-bottom: 24rpx; }
+.sheet-actions { display: flex; gap: 16rpx; }
+.sheet-actions button { flex: 1; font-size: 28rpx; }
+.delete-button { background: #fff; color: #e64340; }
+.cancel-button { background: #f5f5f5; color: #666; }
+.save-button { background: #07c160; color: #fff; }

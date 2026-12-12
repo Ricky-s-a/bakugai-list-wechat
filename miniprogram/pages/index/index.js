@@ -5,6 +5,11 @@ const DIRECTIONS = {
   cn2jp: { label: '中国 → 日本', currency: '元' }
 };
 
+function parsePrice(value) {
+  const n = parseFloat(value);
+  return isNaN(n) || n < 0 ? null : n;
+}
+
 Page({
   data: {
     directions: DIRECTIONS,
@@ -29,7 +34,8 @@ Page({
     visibleItems: [],
     purchasedItems: [],
     newName: '',
-    newQuantity: '1'
+    newQuantity: '1',
+    editing: null
   },
 
   onLoad() {
@@ -73,5 +79,67 @@ Page({
     this.setData(
       { items: this.data.items.concat(item), newName: '', newQuantity: '1' },
       () => this.refresh());
+  },
+
+  // 点击条目打开编辑面板：名称、数量、备注、请求价格、购买价格都可修改（#6, #7 的 UI 部分）
+  openEdit(e) {
+    const item = this.data.items.find(i => i.id === e.currentTarget.dataset.id);
+    if (!item) return;
+    this.setData({
+      editing: {
+        id: item.id,
+        name: item.name,
+        quantity: String(item.quantity),
+        memo: item.memo || '',
+        requestedPrice: item.requestedPrice == null ? '' : String(item.requestedPrice),
+        purchasedPrice: item.purchasedPrice == null ? '' : String(item.purchasedPrice),
+        requester: item.requester
+      }
+    });
+  },
+
+  onEditInput(e) {
+    const field = e.currentTarget.dataset.field;
+    this.setData({ ['editing.' + field]: e.detail.value });
+  },
+
+  closeEdit() {
+    this.setData({ editing: null });
+  },
+
+  saveEdit() {
+    const ed = this.data.editing;
+    if (!ed) return;
+    const name = ed.name.trim();
+    if (!name) {
+      wx.showToast({ title: '请输入商品名', icon: 'none' });
+      return;
+    }
+    const items = this.data.items.map(i => i.id === ed.id
+      ? Object.assign({}, i, {
+          name,
+          quantity: parseInt(ed.quantity, 10) || 1,
+          memo: ed.memo.trim(),
+          requestedPrice: parsePrice(ed.requestedPrice),
+          purchasedPrice: parsePrice(ed.purchasedPrice)
+        })
+      : i);
+    this.setData({ items, editing: null }, () => this.refresh());
+  },
+
+  deleteItem() {
+    const ed = this.data.editing;
+    if (!ed) return;
+    wx.showModal({
+      title: '删除这一项？',
+      content: ed.name,
+      confirmText: '删除',
+      confirmColor: '#e64340',
+      success: res => {
+        if (!res.confirm) return;
+        const items = this.data.items.filter(i => i.id !== ed.id);
+        this.setData({ items, editing: null }, () => this.refresh());
+      }
+    });
   }
 });
