@@ -3,7 +3,7 @@
 //
 // コレクション: items
 //   { groupId, direction: 'jp2cn'|'cn2jp', name, quantity, memo,
-//     requester, requestedPrice, purchasedPrice, purchased, purchasedQuantity, photo,
+//     requester, requestedPrice, purchasedPrice, purchased, purchasedQuantity, photo, recipient,
 //     createdAt, updatedAt }
 // 権限は「グループメンバーのみ読み書き可」を想定（設定手順は docs/development.md）。
 const config = require('../config.js');
