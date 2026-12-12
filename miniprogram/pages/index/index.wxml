@@ -8,7 +8,7 @@
 
   <view class="add-form">
     <input class="name-input" placeholder="想买什么？" value="{{newName}}"
-           bindinput="onNameInput" confirm-type="done" bindconfirm="addItem" />
+           bindinput="onNameInput" bindfocus="onNameFocus" bindblur="onNameBlur" confirm-type="done" bindconfirm="addItem" />
     <input class="quantity-input" type="number" value="{{newQuantity}}"
            bindinput="onQuantityInput" />
     <button class="add-button" bindtap="addItem">添加</button>
@@ -27,7 +27,7 @@
     </view>
   </view>
 
-  <view wx:if="{{defaultItems.length > 0}}" class="defaults">
+  <view wx:if="{{inputFocused && defaultItems.length > 0}}" class="defaults">
     <view class="defaults-title">常用清单（点一下添加）</view>
     <view class="chips">
       <view wx:for="{{defaultItems}}" wx:key="*this" class="chip"
@@ -62,6 +62,11 @@
     <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}} × {{item.quantity}}</view>
       <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
+    </view>
+    <view class="stepper">
+      <view class="step-label">已买 {{item.purchasedQuantity}}/{{item.quantity}}</view>
+      <view class="step" data-id="{{item._id}}" data-delta="-1" bindtap="stepPurchased">−</view>
+      <view class="step" data-id="{{item._id}}" data-delta="1" bindtap="stepPurchased">＋</view>
     </view>
     <view wx:if="{{item.purchasedPrice}}" class="price">
       {{item.purchasedPrice}}{{directions[direction].currency}}
