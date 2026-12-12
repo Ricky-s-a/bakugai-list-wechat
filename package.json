@@ -1,0 +1,8 @@
+{
+  "name": "bakugai-list-wechat",
+  "private": true,
+  "description": "爆买清单 WeChat ミニプログラム",
+  "scripts": {
+    "test": "node --test tests/store.test.js"
+  }
+}
