@@ -48,7 +48,16 @@
 
 ## テスト
 
-自動テストはまだない。変更したら次を確認する。
+ロジックの単体テストは Node.js 標準テストランナーで実行する
+（追加パッケージ不要）。
+
+```bash
+npm test
+```
+
+`tests/` 以下にテストを置く。現在はデータ層
+（`miniprogram/utils/store.js`）のローカルモードを検証している。
+画面の確認は従来どおり DevTools で行う。変更したら次も確認する。
 
 - JSON ファイルが壊れていないこと
   （`project.config.json`、`miniprogram/app.json` など）
