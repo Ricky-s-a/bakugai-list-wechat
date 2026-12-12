@@ -42,9 +42,10 @@
            mode="aspectFill" data-url="{{item.photo}}" catchtap="previewPhoto" />
     <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}} × {{item.quantity}}</view>
-      <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text><text wx:if="{{item.purchasedQuantity > 0}}"> · 已买 {{item.purchasedQuantity}}/{{item.quantity}}</text></view>
+      <view class="item-sub">{{item.requester}}<text wx:if="{{item.memo}}"> · {{item.memo}}</text></view>
     </view>
     <view class="stepper">
+      <view class="step-label">已买 {{item.purchasedQuantity}}/{{item.quantity}}</view>
       <view class="step" data-id="{{item._id}}" data-delta="-1" bindtap="stepPurchased">−</view>
       <view class="step" data-id="{{item._id}}" data-delta="1" bindtap="stepPurchased">＋</view>
     </view>
