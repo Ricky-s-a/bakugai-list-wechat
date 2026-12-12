@@ -14,6 +14,14 @@
     <button class="add-button" bindtap="addItem">添加</button>
   </view>
 
+  <view wx:if="{{defaultItems.length > 0}}" class="defaults">
+    <view class="defaults-title">常用清单（点一下添加）</view>
+    <view class="chips">
+      <view wx:for="{{defaultItems}}" wx:key="*this" class="chip"
+            data-name="{{item}}" bindtap="addDefault">{{item}}</view>
+    </view>
+  </view>
+
   <view wx:if="{{visibleItems.length === 0}}" class="empty">还没有要买的东西</view>
   <view wx:for="{{visibleItems}}" wx:key="_id" class="item">
     <view class="check" data-id="{{item._id}}" bindtap="togglePurchased"></view>
