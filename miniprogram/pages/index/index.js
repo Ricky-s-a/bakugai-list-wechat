@@ -4,7 +4,7 @@ const store = require('../../utils/store.js');
 const progress = require('../../utils/progress.js');
 const config = require('../../config.js');
 const DIRECTIONS = {
-  jp2cn: { label: '日本 → 中国', currency: '円' },
+  jp2cn: { label: '日本 → 中国', currency: '元' },
   cn2jp: { label: '中国 → 日本', currency: '元' }
 };
 
