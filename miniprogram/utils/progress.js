@@ -26,10 +26,11 @@ function applyDelta(item, delta) {
   return { purchasedQuantity: p, purchased: p >= q };
 }
 
-// 依頼数を変更したときの更新フィールド（購入済み数は保持し、上限で丸める）
+// 依頼数を変更したときの更新フィールド。
+// 購入済み数は減らさない。依頼数は購入済み数より小さくできない。
 function applyQuantity(item, newQuantity) {
-  const q = clampQuantity(newQuantity);
-  const p = Math.min(purchasedOf(item), q);
+  const p = purchasedOf(item);
+  const q = Math.max(clampQuantity(newQuantity), p);
   return { quantity: q, purchasedQuantity: p, purchased: p >= q };
 }
 
