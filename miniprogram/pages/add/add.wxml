@@ -1,27 +1,31 @@
 <view class="container">
+  <view class="sheet-title">添加</view>
   <view class="field">
     <view class="field-label">商品名</view>
-    <input class="field-input" placeholder="想买什么？" value="{{name}}"
-           bindinput="onNameInput" />
+    <input class="field-input" value="{{name}}" bindinput="onNameInput"
+           placeholder="想买什么？" />
   </view>
-
-  <view wx:if="{{pickerOptions.length > 0}}" class="picker-row">
-    <picker mode="selector" range="{{pickerOptions}}" range-key="label"
+  <view wx:if="{{pickerOptions.length > 0}}" class="field">
+    <view class="field-label"></view>
+    <picker class="picker" range="{{pickerOptions}}" range-key="name"
             bindchange="onPickName">
       <view class="picker-button">从常用清单 / 以前买过中选择 ▾</view>
     </picker>
-    <view class="picker-hint">也可以直接输入新商品名</view>
   </view>
-
   <view class="field">
-    <view class="field-label">购买数量</view>
+    <view class="field-label">数量</view>
     <input class="field-input" type="number" value="{{quantity}}"
            bindinput="onQuantityInput" />
   </view>
   <view class="field">
     <view class="field-label">备注</view>
-    <input class="field-input" placeholder="颜色、尺寸、口味等" value="{{memo}}"
-           bindinput="onMemoInput" />
+    <input class="field-input" value="{{memo}}" bindinput="onMemoInput"
+           placeholder="颜色、尺寸、口味等" />
+  </view>
+  <view class="field">
+    <view class="field-label">请求价格（元）</view>
+    <input class="field-input" type="digit" value="{{requestedPrice}}"
+           bindinput="onRequestedPriceInput" placeholder="可留空" />
   </view>
   <view class="field">
     <view class="field-label">照片</view>
@@ -29,6 +33,13 @@
     <image wx:if="{{photo}}" class="thumb" src="{{photo}}"
            mode="aspectFill" bindtap="previewPhoto" />
   </view>
-
-  <button class="submit-button" bindtap="submit">添加</button>
+  <view class="field">
+    <view class="field-label">给谁（代买时填）</view>
+    <input class="field-input" value="{{recipient}}" bindinput="onRecipientInput"
+           placeholder="可留空" />
+  </view>
+  <view class="sheet-actions">
+    <button class="cancel-button" bindtap="cancel">取消</button>
+    <button class="save-button" bindtap="submit">保存</button>
+  </view>
 </view>
