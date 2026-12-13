@@ -10,7 +10,7 @@ function clampQuantity(n) {
 function purchasedOf(item) {
   const q = clampQuantity(item.quantity);
   const p = parseInt(item.purchasedQuantity, 10);
-  if (!isNaN(p)) return Math.min(Math.max(p, 0), q);
+  if (!isNaN(p)) return Math.max(p, 0); // 購入済み数は依頼数を超えてよい
   // 旧データ（purchasedQuantity なし）は purchased フラグから推定
   return item.purchased ? q : 0;
 }
@@ -22,15 +22,15 @@ function isComplete(item) {
 // 購入済み数を delta だけ増減した更新フィールドを返す
 function applyDelta(item, delta) {
   const q = clampQuantity(item.quantity);
-  const p = Math.min(Math.max(purchasedOf(item) + delta, 0), q);
+  const p = Math.max(purchasedOf(item) + delta, 0);
   return { purchasedQuantity: p, purchased: p >= q };
 }
 
 // 依頼数を変更したときの更新フィールド。
-// 購入済み数は減らさない。依頼数は購入済み数より小さくできない。
+// 購入済み数は減らさない。依頼数は購入済み数より小さくもできる。
 function applyQuantity(item, newQuantity) {
   const p = purchasedOf(item);
-  const q = Math.max(clampQuantity(newQuantity), p);
+  const q = clampQuantity(newQuantity);
   return { quantity: q, purchasedQuantity: p, purchased: p >= q };
 }
 
