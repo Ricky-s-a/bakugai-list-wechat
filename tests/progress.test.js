@@ -27,10 +27,10 @@ test('依頼数を追加しても購入済み数は保持される', () => {
     { quantity: 20, purchasedQuantity: 10, purchased: false });
 });
 
-test('依頼数を購入済み数より減らしたら丸められる', () => {
+test('依頼数を減らしても購入済み数は減らない', () => {
   const item = { quantity: 20, purchasedQuantity: 15, purchased: false };
   assert.deepEqual(progress.applyQuantity(item, 10),
-    { quantity: 10, purchasedQuantity: 10, purchased: true });
+    { quantity: 15, purchasedQuantity: 15, purchased: true });
 });
 
 test('旧データ（purchasedQuantityなし）は purchased から推定', () => {
