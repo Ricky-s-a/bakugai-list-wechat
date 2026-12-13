@@ -32,3 +32,21 @@ test('空入力・完全一致では候補を出さない', () => {
   assert.deepEqual(history.suggest(items, 'jp2cn', ''), []);
   assert.deepEqual(history.suggest(items, 'jp2cn', '眼药水'), []);
 });
+
+test('ドロップリストは常用清单が先、履歴が後で重複しない（#38）', () => {
+  const out = history.pickerOptions(items, 'jp2cn', ['DHC Q10', '膏药贴40片装']);
+  assert.deepEqual(out.map(o => o.label), [
+    '常用 · DHC Q10',
+    '常用 · 膏药贴40片装',
+    '以前买过 · 眼药水',
+    '以前买过 · DHC 狗狗Q10'
+  ]);
+  // 常用清单にある商品は履歴の最新メモを引き継ぐ
+  assert.equal(out[0].memo, '新包装');
+  assert.equal(out[2].memo, '清凉型');
+});
+
+test('ドロップリストに他方向の履歴は入らない（#38）', () => {
+  const out = history.pickerOptions(items, 'cn2jp', []);
+  assert.deepEqual(out.map(o => o.name), ['DHC 茶叶']);
+});
