@@ -5,20 +5,12 @@
            bindinput="onNameInput" />
   </view>
 
-  <view wx:if="{{suggestions.length > 0}}" class="defaults">
-    <view class="defaults-title">以前买过（点一下填入）</view>
-    <view class="chips">
-      <view wx:for="{{suggestions}}" wx:key="name" class="chip"
-            data-index="{{index}}" bindtap="pickSuggestion">{{item.name}}</view>
-    </view>
-  </view>
-
-  <view wx:if="{{defaultItems.length > 0}}" class="defaults">
-    <view class="defaults-title">常用清单（点一下填入）</view>
-    <view class="chips">
-      <view wx:for="{{defaultItems}}" wx:key="*this" class="chip"
-            data-name="{{item}}" bindtap="pickDefault">{{item}}</view>
-    </view>
+  <view wx:if="{{pickerOptions.length > 0}}" class="picker-row">
+    <picker mode="selector" range="{{pickerOptions}}" range-key="label"
+            bindchange="onPickName">
+      <view class="picker-button">从常用清单 / 以前买过中选择 ▾</view>
+    </picker>
+    <view class="picker-hint">也可以直接输入新商品名</view>
   </view>
 
   <view class="field">

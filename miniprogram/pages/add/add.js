@@ -1,5 +1,5 @@
 // 入力画面（#36）。名称・購入予定数・写真・備考を記入してsubmitでリストへ反映する。
-// 常用清单と履歴候補もこの画面で出す。
+// 商品名はドロップリスト（常用清单＋履歴）から選ぶか、自由入力する（#38）。
 const store = require('../../utils/store.js');
 const defaults = require('../../utils/defaults.js');
 const history = require('../../utils/history.js');
@@ -12,15 +12,23 @@ Page({
     memo: '',
     photo: '',
     defaultItems: [],
-    suggestions: [],
+    pickerOptions: [],
     items: []
   },
 
   onLoad(options) {
     const direction = options.direction === 'cn2jp' ? 'cn2jp' : 'jp2cn';
-    this.setData({ direction, defaultItems: defaults.defaultsFor(direction) });
+    const defaultItems = defaults.defaultsFor(direction);
+    this.setData({
+      direction,
+      defaultItems,
+      pickerOptions: history.pickerOptions([], direction, defaultItems)
+    });
     this.unsubscribe = store.subscribeItems(
-      items => this.setData({ items }),
+      items => this.setData({
+        items,
+        pickerOptions: history.pickerOptions(items, direction, defaultItems)
+      }),
       () => {});
   },
 
@@ -28,25 +36,17 @@ Page({
     if (this.unsubscribe) this.unsubscribe();
   },
 
-  onNameInput(e) {
-    const value = e.detail.value;
-    this.setData({
-      name: value,
-      suggestions: history.suggest(this.data.items, this.data.direction, value)
-    });
-  },
+  onNameInput(e) { this.setData({ name: e.detail.value }); },
   onQuantityInput(e) { this.setData({ quantity: e.detail.value }); },
   onMemoInput(e) { this.setData({ memo: e.detail.value }); },
 
-  // 常用清单から名前を入れる（#17）
-  pickDefault(e) {
-    this.setData({ name: e.currentTarget.dataset.name, suggestions: [] });
-  },
-
-  // 履歴候補から名前と備考を入れる（#16）
-  pickSuggestion(e) {
-    const s = this.data.suggestions[e.currentTarget.dataset.index];
-    if (s) this.setData({ name: s.name, memo: s.memo || '', suggestions: [] });
+  // ドロップリストから商品名を選ぶ（#38）。履歴にメモがあれば引き継ぐ。
+  onPickName(e) {
+    const option = this.data.pickerOptions[Number(e.detail.value)];
+    if (!option) return;
+    const data = { name: option.name };
+    if (option.memo) data.memo = option.memo;
+    this.setData(data);
   },
 
   choosePhoto() {
