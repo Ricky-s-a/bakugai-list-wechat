@@ -15,9 +15,9 @@ test('全部購入できたら purchased になる', () => {
     { purchasedQuantity: 20, purchased: true });
 });
 
-test('購入済み数は依頼数を超えない・0未満にならない', () => {
+test('購入済み数は依頼数を超えられる・0未満にはならない', () => {
   const item = { quantity: 5, purchasedQuantity: 5, purchased: true };
-  assert.equal(progress.applyDelta(item, 3).purchasedQuantity, 5);
+  assert.equal(progress.applyDelta(item, 3).purchasedQuantity, 8);
   assert.equal(progress.applyDelta(item, -99).purchasedQuantity, 0);
 });
 
@@ -27,10 +27,11 @@ test('依頼数を追加しても購入済み数は保持される', () => {
     { quantity: 20, purchasedQuantity: 10, purchased: false });
 });
 
-test('依頼数を減らしても購入済み数は減らない', () => {
+test('依頼数は購入済み数より小さくでき、購入済み数は減らない', () => {
   const item = { quantity: 20, purchasedQuantity: 15, purchased: false };
   assert.deepEqual(progress.applyQuantity(item, 10),
-    { quantity: 15, purchasedQuantity: 15, purchased: true });
+    { quantity: 10, purchasedQuantity: 15, purchased: true });
+  assert.equal(progress.purchasedOf({ quantity: 10, purchasedQuantity: 15 }), 15);
 });
 
 test('旧データ（purchasedQuantityなし）は purchased から推定', () => {

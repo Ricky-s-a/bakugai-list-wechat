@@ -149,8 +149,7 @@ Page({
     }
     const item = this.data.items.find(i => i._id === ed.id) || {};
     const qtyFields = progress.applyQuantity(item, ed.quantity);
-    const bought = Math.min(
-      Math.max(parseInt(ed.purchasedQuantity, 10) || 0, 0), qtyFields.quantity);
+    const bought = Math.max(parseInt(ed.purchasedQuantity, 10) || 0, 0);
     const save = photoValue => store.updateItem(ed.id, {
       photo: photoValue,
       name,
