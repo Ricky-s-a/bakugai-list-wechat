@@ -54,6 +54,14 @@ Page({
     wx.navigateTo({ url: '/pages/add/add?direction=' + this.data.direction });
   },
 
+  // 購入済み数を増減する（#15）。全部買えたら已购买へ移る
+  stepPurchased(e) {
+    const id = e.currentTarget.dataset.id;
+    const delta = parseInt(e.currentTarget.dataset.delta, 10) || 0;
+    const item = this.data.items.find(i => i._id === id);
+    if (item) store.updateItem(id, progress.applyDelta(item, delta));
+  },
+
   // 購入希望数を増減する（#34）。購入済み数は保持される
   stepQuantity(e) {
     const id = e.currentTarget.dataset.id;

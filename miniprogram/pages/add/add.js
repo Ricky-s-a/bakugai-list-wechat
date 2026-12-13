@@ -10,6 +10,8 @@ Page({
     name: '',
     quantity: '1',
     memo: '',
+    requestedPrice: '',
+    recipient: '',
     photo: '',
     defaultItems: [],
     pickerOptions: [],
@@ -39,6 +41,9 @@ Page({
   onNameInput(e) { this.setData({ name: e.detail.value }); },
   onQuantityInput(e) { this.setData({ quantity: e.detail.value }); },
   onMemoInput(e) { this.setData({ memo: e.detail.value }); },
+  onRequestedPriceInput(e) { this.setData({ requestedPrice: e.detail.value }); },
+  onRecipientInput(e) { this.setData({ recipient: e.detail.value }); },
+  cancel() { wx.navigateBack(); },
 
   // ドロップリストから商品名を選ぶ（#38）。履歴にメモがあれば引き継ぐ。
   onPickName(e) {
@@ -70,11 +75,14 @@ Page({
     }
     const quantity = parseInt(this.data.quantity, 10) || 1;
     const memo = this.data.memo.trim();
+    const price = parseFloat(this.data.requestedPrice);
+    const requestedPrice = isNaN(price) || price < 0 ? null : price;
+    const recipient = this.data.recipient.trim();
     // TODO(#5): requester 改为当前成员的显示名
     const add = photoValue => {
       store.addItem({
         direction: this.data.direction, name, quantity, memo,
-        requester: '我', requestedPrice: null, purchasedPrice: null,
+        requester: '我', requestedPrice, purchasedPrice: null, recipient,
         purchased: false, purchasedQuantity: 0, photo: photoValue || ''
       });
       wx.navigateBack();
