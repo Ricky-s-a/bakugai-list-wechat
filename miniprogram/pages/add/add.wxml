@@ -1,0 +1,42 @@
+<view class="container">
+  <view class="field">
+    <view class="field-label">商品名</view>
+    <input class="field-input" placeholder="想买什么？" value="{{name}}"
+           bindinput="onNameInput" />
+  </view>
+
+  <view wx:if="{{suggestions.length > 0}}" class="defaults">
+    <view class="defaults-title">以前买过（点一下填入）</view>
+    <view class="chips">
+      <view wx:for="{{suggestions}}" wx:key="name" class="chip"
+            data-index="{{index}}" bindtap="pickSuggestion">{{item.name}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{defaultItems.length > 0}}" class="defaults">
+    <view class="defaults-title">常用清单（点一下填入）</view>
+    <view class="chips">
+      <view wx:for="{{defaultItems}}" wx:key="*this" class="chip"
+            data-name="{{item}}" bindtap="pickDefault">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="field">
+    <view class="field-label">购买数量</view>
+    <input class="field-input" type="number" value="{{quantity}}"
+           bindinput="onQuantityInput" />
+  </view>
+  <view class="field">
+    <view class="field-label">备注</view>
+    <input class="field-input" placeholder="颜色、尺寸、口味等" value="{{memo}}"
+           bindinput="onMemoInput" />
+  </view>
+  <view class="field">
+    <view class="field-label">照片</view>
+    <view class="photo-button" bindtap="choosePhoto">＋ 照片</view>
+    <image wx:if="{{photo}}" class="thumb" src="{{photo}}"
+           mode="aspectFill" bindtap="previewPhoto" />
+  </view>
+
+  <button class="submit-button" bindtap="submit">添加</button>
+</view>
