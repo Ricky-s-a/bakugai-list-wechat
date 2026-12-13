@@ -56,10 +56,18 @@
 
 <view class="bottom-bar">
   <view class="bottom-tab {{direction === 'jp2cn' ? 'active' : ''}}"
-        data-direction="jp2cn" bindtap="switchDirection">日本 → 中国</view>
+        data-direction="jp2cn" bindtap="switchDirection">
+    <view class="tab-flags">🇯🇵 → 🇨🇳</view>
+    <view class="tab-main">在日本买</view>
+    <view class="tab-sub">带回中国</view>
+  </view>
   <view class="bottom-add" bindtap="goAdd">＋ 添加</view>
   <view class="bottom-tab {{direction === 'cn2jp' ? 'active' : ''}}"
-        data-direction="cn2jp" bindtap="switchDirection">中国 → 日本</view>
+        data-direction="cn2jp" bindtap="switchDirection">
+    <view class="tab-flags">🇨🇳 → 🇯🇵</view>
+    <view class="tab-main">在中国买</view>
+    <view class="tab-sub">带回日本</view>
+  </view>
 </view>
 <view wx:if="{{editing}}" class="sheet-mask" bindtap="closeEdit">
   <view class="sheet" catchtap="noop">
