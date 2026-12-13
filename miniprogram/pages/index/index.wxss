@@ -44,6 +44,9 @@
 .step-value { width: 48rpx; text-align: center; align-self: center; }
 .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch;
   background: #fff; border-top: 2rpx solid #eee; padding-bottom: env(safe-area-inset-bottom); }
-.bottom-tab { flex: 1; text-align: center; padding: 44rpx 0; color: #666; font-size: 34rpx; }
-.bottom-tab.active { color: #07c160; font-weight: bold; }
+.bottom-tab { flex: 1; text-align: center; padding: 20rpx 0; color: #888; display: flex; flex-direction: column; justify-content: center; border-top: 6rpx solid transparent; }
+.bottom-tab.active { color: #07c160; font-weight: bold; background: #e8f8ef; border-top-color: #07c160; }
+.tab-flags { font-size: 32rpx; line-height: 1.3; }
+.tab-main { font-size: 34rpx; line-height: 1.3; }
+.tab-sub { font-size: 24rpx; line-height: 1.3; }
 .bottom-add { flex: 1; text-align: center; padding: 44rpx 0; background: #07c160; color: #fff; font-weight: bold; font-size: 36rpx; }
