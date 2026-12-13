@@ -39,11 +39,11 @@
 .step-label { color: #999; font-size: 24rpx; align-self: center; }
 .stepper { align-items: center; }
 
-.container { padding-bottom: 160rpx; }
+.container { padding-bottom: 200rpx; }
 .steppers { display: flex; flex-direction: column; gap: 10rpx; flex-shrink: 0; }
 .step-value { width: 48rpx; text-align: center; align-self: center; }
 .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch;
   background: #fff; border-top: 2rpx solid #eee; padding-bottom: env(safe-area-inset-bottom); }
-.bottom-tab { flex: 1; text-align: center; padding: 28rpx 0; color: #666; }
+.bottom-tab { flex: 1; text-align: center; padding: 44rpx 0; color: #666; font-size: 34rpx; }
 .bottom-tab.active { color: #07c160; font-weight: bold; }
-.bottom-add { flex: 1; text-align: center; padding: 28rpx 0; background: #07c160; color: #fff; font-weight: bold; }
+.bottom-add { flex: 1; text-align: center; padding: 44rpx 0; background: #07c160; color: #fff; font-weight: bold; font-size: 36rpx; }
