@@ -2,8 +2,6 @@
 // 未配置云开发环境时用本地示例，配置后（#2, #3）自动切换为云数据库实时同步。
 const store = require('../../utils/store.js');
 const progress = require('../../utils/progress.js');
-const defaults = require('../../utils/defaults.js');
-const history = require('../../utils/history.js');
 const config = require('../../config.js');
 const DIRECTIONS = {
   jp2cn: { label: '日本 → 中国', currency: '円' },
@@ -22,13 +20,7 @@ Page({
     items: [],
     visibleItems: [],
     purchasedItems: [],
-    newName: '',
-    defaultItems: defaults.defaultsFor('jp2cn'),
-    suggestions: [],
-    pendingPhoto: '',
-    inputFocused: false,
     notifyEnabled: Boolean(config.subscribeTemplateId),
-    newQuantity: '1',
     editing: null
   },
 
@@ -54,88 +46,20 @@ Page({
 
   switchDirection(e) {
     const direction = e.currentTarget.dataset.direction;
-    this.setData(
-      { direction, defaultItems: defaults.defaultsFor(direction) },
-      () => this.refresh());
+    this.setData({ direction }, () => this.refresh());
   },
 
-  // デフォルトリストから選んで追加する（#17）。数量は後から編集できる
-  addDefault(e) {
-    const name = e.currentTarget.dataset.name;
-    // TODO(#5): requester 改为当前成员的显示名
-    store.addItem({
-      direction: this.data.direction, name, quantity: 1,
-      memo: '', requester: '我', requestedPrice: null, purchasedPrice: null,
-      purchased: false, purchasedQuantity: 0
-    });
-    wx.showToast({ title: '已添加', icon: 'success' });
+  // 追加ボタンから入力画面へ（#35）。方向を引き継ぐ
+  goAdd() {
+    wx.navigateTo({ url: '/pages/add/add?direction=' + this.data.direction });
   },
 
-  togglePurchased(e) {
-    const id = e.currentTarget.dataset.id;
-    const item = this.data.items.find(i => i._id === id);
-    if (item) store.updateItem(id, progress.toggleAll(item));
-  },
-
-  // 購入済み数を増減する（#15）。全部買えたら已购买へ移る
-  stepPurchased(e) {
+  // 購入希望数を増減する（#34）。購入済み数は保持される
+  stepQuantity(e) {
     const id = e.currentTarget.dataset.id;
     const delta = parseInt(e.currentTarget.dataset.delta, 10) || 0;
     const item = this.data.items.find(i => i._id === id);
-    if (item) store.updateItem(id, progress.applyDelta(item, delta));
-  },
-
-  onNameFocus() { this.setData({ inputFocused: true }); },
-  onNameBlur() {
-    // チップのタップを先に処理させるため少し遅らせて隠す
-    setTimeout(() => this.setData({ inputFocused: false }), 200);
-  },
-
-  onNameInput(e) {
-    const value = e.detail.value;
-    this.setData({
-      newName: value,
-      suggestions: history.suggest(this.data.items, this.data.direction, value)
-    });
-  },
-
-  // 履歴の候補を選んで追加する（#16）。メモと依頼価格も引き継ぐ
-  addSuggestion(e) {
-    const s = this.data.suggestions[e.currentTarget.dataset.index];
-    if (!s) return;
-    // TODO(#5): requester 改为当前成员的显示名
-    store.addItem({
-      direction: this.data.direction, name: s.name,
-      quantity: parseInt(this.data.newQuantity, 10) || 1,
-      memo: s.memo, requester: '我', requestedPrice: s.requestedPrice,
-      purchasedPrice: null, purchased: false, purchasedQuantity: 0
-    });
-    this.setData({ newName: '', newQuantity: '1', suggestions: [] });
-    wx.showToast({ title: '已添加', icon: 'success' });
-  },
-  onQuantityInput(e) { this.setData({ newQuantity: e.detail.value }); },
-
-  addItem() {
-    const name = this.data.newName.trim();
-    if (!name) {
-      wx.showToast({ title: '请输入商品名', icon: 'none' });
-      return;
-    }
-    const quantity = parseInt(this.data.newQuantity, 10) || 1;
-    const photo = this.data.pendingPhoto;
-    // TODO(#5): requester 改为当前成员的显示名
-    const add = photoValue => store.addItem({
-      direction: this.data.direction, name, quantity,
-      memo: '', requester: '我', requestedPrice: null, purchasedPrice: null,
-      purchased: false, purchasedQuantity: 0, photo: photoValue || ''
-    });
-    if (photo) {
-      store.uploadPhoto(photo).then(add)
-        .catch(() => wx.showToast({ title: '照片上传失败', icon: 'none' }));
-    } else {
-      add('');
-    }
-    this.setData({ newName: '', newQuantity: '1', suggestions: [], pendingPhoto: '' });
+    if (item) store.updateItem(id, progress.applyQuantity(item, item.quantity + delta));
   },
 
   // 通知の同意を取る（#10）。一次性订阅は同意1回で1通送れる。
@@ -156,18 +80,15 @@ Page({
     });
   },
 
-  // 写真を選ぶ（#8）。撮影・アルバム両対応
-  choosePhoto(e) {
-    const target = e.currentTarget.dataset.target;
+  // 編集パネルで写真を選ぶ（#8）。撮影・アルバム両対応
+  choosePhoto() {
     wx.chooseMedia({
       count: 1, mediaType: ['image'], sourceType: ['album', 'camera'],
       success: res => {
-        const path = res.tempFiles[0].tempFilePath;
-        if (target === 'edit') {
-          this.setData({ 'editing.photo': path, 'editing.photoChanged': true });
-        } else {
-          this.setData({ pendingPhoto: path });
-        }
+        this.setData({
+          'editing.photo': res.tempFiles[0].tempFilePath,
+          'editing.photoChanged': true
+        });
       }
     });
   },
