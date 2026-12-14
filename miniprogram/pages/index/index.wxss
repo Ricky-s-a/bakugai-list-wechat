@@ -50,3 +50,12 @@
 .tab-main { font-size: 34rpx; line-height: 1.3; }
 .tab-sub { font-size: 24rpx; line-height: 1.3; }
 .bottom-add { flex: 1; text-align: center; padding: 44rpx 0; background: #07c160; color: #fff; font-weight: bold; font-size: 36rpx; }
+
+/* 左スワイプで右端に「删除」を出す */
+.swipe-wrap { position: relative; overflow: hidden; border-radius: 16rpx; margin-bottom: 16rpx; }
+.swipe-wrap .item { margin-bottom: 0; border-radius: 16rpx; }
+.swipe-delete { position: absolute; top: 0; right: 0; bottom: 0; width: 160rpx;
+  background: #e64340; color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 30rpx; }
+.swipe-item { position: relative; z-index: 1; transition: transform 0.2s ease; }
+.swipe-item.dragging { transition: none; }

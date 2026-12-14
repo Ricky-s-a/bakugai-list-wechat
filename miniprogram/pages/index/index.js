@@ -2,6 +2,7 @@
 // 未配置云开发环境时用本地示例，配置后（#2, #3）自动切换为云数据库实时同步。
 const store = require('../../utils/store.js');
 const progress = require('../../utils/progress.js');
+const swipeUtil = require('../../utils/swipe.js');
 const config = require('../../config.js');
 const DIRECTIONS = {
   jp2cn: { label: '日本 → 中国', currency: '元' },
@@ -21,7 +22,9 @@ Page({
     visibleItems: [],
     purchasedItems: [],
     notifyEnabled: Boolean(config.subscribeTemplateId),
-    editing: null
+    editing: null,
+    // 左スワイプ削除: 開いている(またはドラッグ中の)項目とずれ(px)
+    swipe: { id: null, x: 0, dragging: false }
   },
 
   onLoad() {
@@ -52,6 +55,7 @@ Page({
 
   switchDirection(e) {
     const direction = e.currentTarget.dataset.direction;
+    this.closeSwipe();
     this.setData({ direction }, () => this.refresh());
   },
 
@@ -60,9 +64,89 @@ Page({
     wx.navigateTo({ url: '/pages/add/add?direction=' + this.data.direction });
   },
 
+  // --- 左スワイプで「删除」を出す ---
+  deleteWidthPx() {
+    if (!this._deleteWidthPx) {
+      const w = wx.getSystemInfoSync().windowWidth || 375;
+      this._deleteWidthPx = swipeUtil.DELETE_WIDTH_RPX * w / 750;
+    }
+    return this._deleteWidthPx;
+  },
+
+  closeSwipe() {
+    if (this.data.swipe.id) this.setData({ swipe: { id: null, x: 0, dragging: false } });
+  },
+
+  onSwipeStart(e) {
+    const id = e.currentTarget.dataset.id;
+    const touch = e.touches[0];
+    const open = this.data.swipe.id === id && this.data.swipe.x < 0;
+    if (this.data.swipe.id && this.data.swipe.id !== id) this.closeSwipe();
+    this._swipeTouch = {
+      id, startX: touch.clientX, startY: touch.clientY,
+      baseX: open ? -this.deleteWidthPx() : 0,
+      startAt: Date.now(), dir: 'undecided'
+    };
+  },
+
+  onSwipeMove(e) {
+    const s = this._swipeTouch;
+    if (!s) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - s.startX;
+    const dy = touch.clientY - s.startY;
+    if (s.dir === 'undecided') s.dir = swipeUtil.directionOf(dx, dy);
+    if (s.dir !== 'horizontal') return; // 縦スクロールは邪魔しない
+    this.setData({ swipe: { id: s.id, x: swipeUtil.clampX(s.baseX + dx, this.deleteWidthPx()), dragging: true } });
+  },
+
+  onSwipeEnd(e) {
+    const s = this._swipeTouch;
+    this._swipeTouch = null;
+    if (!s) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - s.startX;
+    const dy = touch.clientY - s.startY;
+    const open = swipeUtil.decideOpen({
+      dx, dy, baseX: s.baseX, width: this.deleteWidthPx(), durationMs: Date.now() - s.startAt
+    });
+    if (open === null) { // 縦スクロール: 開いていたら閉じるだけ
+      if (s.baseX < 0) this.closeSwipe();
+      return;
+    }
+    if (Math.abs(dx) >= 10) this._suppressTapUntil = Date.now() + 350;
+    this.setData({
+      swipe: open
+        ? { id: s.id, x: -this.deleteWidthPx(), dragging: false }
+        : { id: null, x: 0, dragging: false }
+    });
+  },
+
+  // スワイプ直後のタップや、開いた状態でのタップで誤操作しない
+  swipeBlocksTap(id) {
+    if (Date.now() < (this._suppressTapUntil || 0)) return true;
+    if (this.data.swipe.id === id && this.data.swipe.x < 0) { this.closeSwipe(); return true; }
+    return false;
+  },
+
+  swipeDelete(e) {
+    const { id, name } = e.currentTarget.dataset;
+    wx.showModal({
+      title: '删除这一项？',
+      content: name,
+      confirmText: '删除',
+      confirmColor: '#e64340',
+      success: res => {
+        this.closeSwipe();
+        if (res.confirm) store.removeItem(id);
+      }
+    });
+  },
+
   // 購入済み数を増減する（#15）。全部買えたら已购买へ移る
   stepPurchased(e) {
     const id = e.currentTarget.dataset.id;
+    if (this.swipeBlocksTap(id)) return;
     const delta = parseInt(e.currentTarget.dataset.delta, 10) || 0;
     const item = this.data.items.find(i => i._id === id);
     if (item) store.updateItem(id, progress.applyDelta(item, delta));
@@ -71,6 +155,7 @@ Page({
   // 購入希望数を増減する（#34）。購入済み数は保持される
   stepQuantity(e) {
     const id = e.currentTarget.dataset.id;
+    if (this.swipeBlocksTap(id)) return;
     const delta = parseInt(e.currentTarget.dataset.delta, 10) || 0;
     const item = this.data.items.find(i => i._id === id);
     if (item) store.updateItem(id, progress.applyQuantity(item, item.quantity + delta));
@@ -114,6 +199,7 @@ Page({
 
   // 点击条目打开编辑面板：名称、数量、备注、请求价格、购买价格都可修改（#6, #7 的 UI 部分）
   openEdit(e) {
+    if (this.swipeBlocksTap(e.currentTarget.dataset.id)) return;
     const item = this.data.items.find(i => i._id === e.currentTarget.dataset.id);
     if (!item) return;
     this.setData({
