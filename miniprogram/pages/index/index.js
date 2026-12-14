@@ -114,7 +114,8 @@ Page({
       if (s.baseX < 0) this.closeSwipe();
       return;
     }
-    if (Math.abs(dx) >= 10) this._suppressTapUntil = Date.now() + 350;
+    // タップ時の指のわずかなずれで次のタップを潰さないよう、大きく動いたときだけ抑止する
+    if (Math.abs(dx) >= 40) this._suppressTapUntil = Date.now() + 250;
     this.setData({
       swipe: open
         ? { id: s.id, x: -this.deleteWidthPx(), dragging: false }
