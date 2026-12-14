@@ -4,7 +4,11 @@
   </view>
 
   <view wx:if="{{visibleItems.length === 0}}" class="empty">还没有要买的东西</view>
-  <view wx:for="{{visibleItems}}" wx:key="_id" class="item">
+  <view wx:for="{{visibleItems}}" wx:key="_id" class="swipe-wrap">
+    <view class="swipe-delete" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="swipeDelete">删除</view>
+    <view class="item swipe-item {{swipe.id === item._id && swipe.dragging ? 'dragging' : ''}}"
+          style="transform: translateX({{swipe.id === item._id ? swipe.x : 0}}px)"
+          data-id="{{item._id}}" bindtouchstart="onSwipeStart" bindtouchmove="onSwipeMove" bindtouchend="onSwipeEnd">
     <image wx:if="{{item.photo}}" class="thumb" src="{{item.photo}}"
            mode="aspectFill" data-url="{{item.photo}}" catchtap="previewPhoto" />
     <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
@@ -26,10 +30,15 @@
         <view class="step" data-id="{{item._id}}" data-delta="1" bindtap="stepPurchased">＋</view>
       </view>
     </view>
+    </view>
   </view>
 
   <view wx:if="{{purchasedItems.length > 0}}" class="section-title">已购买</view>
-  <view wx:for="{{purchasedItems}}" wx:key="_id" class="item purchased">
+  <view wx:for="{{purchasedItems}}" wx:key="_id" class="swipe-wrap">
+    <view class="swipe-delete" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="swipeDelete">删除</view>
+    <view class="item purchased swipe-item {{swipe.id === item._id && swipe.dragging ? 'dragging' : ''}}"
+          style="transform: translateX({{swipe.id === item._id ? swipe.x : 0}}px)"
+          data-id="{{item._id}}" bindtouchstart="onSwipeStart" bindtouchmove="onSwipeMove" bindtouchend="onSwipeEnd">
     <image wx:if="{{item.photo}}" class="thumb" src="{{item.photo}}"
            mode="aspectFill" data-url="{{item.photo}}" catchtap="previewPhoto" />
     <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
@@ -50,6 +59,7 @@
         <view class="step-value">{{item.purchasedQuantity}}</view>
         <view class="step" data-id="{{item._id}}" data-delta="1" bindtap="stepPurchased">＋</view>
       </view>
+    </view>
     </view>
   </view>
 </view>
