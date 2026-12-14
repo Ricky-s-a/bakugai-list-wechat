@@ -23,9 +23,8 @@ Page({
     purchasedItems: [],
     notifyEnabled: Boolean(config.subscribeTemplateId),
     editing: null,
-    // 家族グループ（#5）: loading / apply / inviteOnly / pending / approved
+    // 家族グループ（#5）: loading / apply / pending / approved
     groupState: 'loading',
-    invited: false,
     myName: '',
     applyName: '',
     isAdmin: false,
@@ -34,9 +33,7 @@ Page({
     showMembers: false
   },
 
-  onLoad(options) {
-    // 招待カード経由かどうか（#5）
-    this.setData({ invited: Boolean(options && options.invite) });
+  onLoad() {
     this.checkMembership();
   },
 
@@ -63,14 +60,12 @@ Page({
         this.loadMembers();
       } else if (me && me.status === 'pending') {
         this.setData({ groupState: 'pending', myName: me.displayName || '' });
-      } else if (!res.hasMembers || this.data.invited || (me && me.status === 'rejected')) {
-        // 最初の参加者（管理者になる）・招待経由・却下後の再申請は申請フォームを出す
+      } else {
+        // 誰でも申請できる（承認制）。却下後の再申請もここ
         this.setData({
           groupState: 'apply',
           applyName: (me && me.displayName) || this.data.applyName
         });
-      } else {
-        this.setData({ groupState: 'inviteOnly' });
       }
     }).catch(() => {
       wx.showToast({ title: '加载失败，请重试', icon: 'none' });
@@ -93,10 +88,10 @@ Page({
       wx.showToast({ title: '请输入你的名字', icon: 'none' });
       return;
     }
-    group.apply(name, this.data.invited).then(res => {
+    group.apply(name).then(res => {
       if (!res || !res.ok) {
         wx.showToast({
-          title: res && res.error === 'INVITE_REQUIRED' ? '请通过邀请卡片加入' : '申请失败，请重试',
+          title: '申请失败，请重试',
           icon: 'none'
         });
         return;
@@ -110,13 +105,6 @@ Page({
     }).catch(() => wx.showToast({ title: '申请失败，请重试', icon: 'none' }));
   },
 
-  // 招待カード（#5）。家族のチャットへ共有する
-  onShareAppMessage() {
-    return {
-      title: '邀请你加入爆买清单，一起列购物清单',
-      path: '/pages/index/index?invite=1'
-    };
-  },
 
   loadMembers() {
     group.fetchMembers().then(res => {
