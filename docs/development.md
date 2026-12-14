@@ -26,13 +26,14 @@
 1. 微信公众平台でミニプログラムを登録し AppID を取得する
    （#2、2026-12-13 取得済み）。AppSecret はコミット・共有しない。
 2. 微信开发者工具で云开发を有効化し、環境を作成する（#3）。
-3. 云开发コンソールでコレクション `items` / `members` /
-   `subscriptions` を作成する。権限は #55 の方針で設定する
-   （`items` はグループメンバーのみ読み書き可、`members` と
-   `subscriptions` は自分の記録のみ。承認・削除は管理者のみ）。
-4. `cloudfunctions/login`、`cloudfunctions/notify`、
-   `cloudfunctions/group`（家族グループ #5）を右クリックして
-   「上传并部署：云端安装依赖」でデプロイする。
+3. 云开发コンソールでコレクション `items` / `subscriptions` を
+   作成する。権限は #55 の方針で設定する
+   （`items` は体験版を開ける家族が読み書き可、
+   `subscriptions` は自分の記録のみ）。
+   旧 `members` コレクションは未使用として残してよい。
+4. `cloudfunctions/login` と `cloudfunctions/notify` を
+   右クリックして「上传并部署：云端安装依赖」でデプロイする。
+   `cloudfunctions/group` は未使用のためデプロイ不要。
 5. `miniprogram/config.js` の `cloudEnvId` に環境 ID を入れる。
    以後はデータが云数据库に保存され、家族間でリアルタイムに
    同期される。空に戻せばローカルのサンプルデータで動く。
@@ -49,22 +50,18 @@
 
 | フィールド | 内容 |
 | --- | --- |
-| `groupId` | 家族グループ ID（固定値 `family`） |
+| `groupId` | リスト ID（固定値 `family`） |
 | `direction` | `jp2cn`（日本→中国）/ `cn2jp`（中国→日本） |
 | `name` / `quantity` / `memo` | 商品名 / 数量 / メモ |
-| `requester` | 依頼者（メンバー表示名を自動記録） |
+| `requester` | 依頼者（「我」。名前入力は強制しない） |
 | `requestedPrice` / `purchasedPrice` | 依頼価格 / 購入価格（両方向とも元） |
 | `purchased` / `purchasedQuantity` | 購入済みかどうか / 購入済み数量（履歴として残す） |
 | `recipient` | 受け取り人（代理依頼時、任意） |
 | `photo` | 写真の云存储 fileID（任意） |
 | `createdAt` / `updatedAt` | 作成・更新時刻（ミリ秒） |
 
-家族グループ（#5）: 誰でも表示名を入力して参加申請でき、
-管理者が承認してメンバーになる。承認前はリストが見えない。最初の参加者は
-管理者として自動承認される。`members` の権限は「仅创建者可读写」のため、
-申請の閲覧・承認・却下・削除は云函数 `group` 経由で、管理者チェックは
-サーバ側で行う。メンバー記録は
-`{ groupId, openid, displayName, role, status, appliedAt, approvedAt, updatedAt }`。
+参加申請・承認・メンバー管理はない。開いたらすぐリストを見て追加できる
+（ADR-0005）。
 
 ## テスト
 

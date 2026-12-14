@@ -3,7 +3,6 @@
 const store = require('../../utils/store.js');
 const defaults = require('../../utils/defaults.js');
 const history = require('../../utils/history.js');
-const group = require('../../utils/group.js');
 
 Page({
   data: {
@@ -79,16 +78,14 @@ Page({
     const price = parseFloat(this.data.requestedPrice);
     const requestedPrice = isNaN(price) || price < 0 ? null : price;
     const recipient = this.data.recipient.trim();
-    // 依頼者は現在のメンバー表示名を自動記録する（#5）
+    // 名前入力は強制しないため、依頼者は「我」で記録する
     const add = photoValue => {
-      group.currentDisplayName().then(requester => {
-        store.addItem({
-          direction: this.data.direction, name, quantity, memo,
-          requester, requestedPrice, purchasedPrice: null, recipient,
-          purchased: false, purchasedQuantity: 0, photo: photoValue || ''
-        });
-        wx.navigateBack();
+      store.addItem({
+        direction: this.data.direction, name, quantity, memo,
+        requester: '我', requestedPrice, purchasedPrice: null, recipient,
+        purchased: false, purchasedQuantity: 0, photo: photoValue || ''
       });
+      wx.navigateBack();
     };
     if (this.data.photo) {
       store.uploadPhoto(this.data.photo).then(add)

@@ -3,7 +3,6 @@
 const store = require('../../utils/store.js');
 const progress = require('../../utils/progress.js');
 const config = require('../../config.js');
-const group = require('../../utils/group.js');
 const DIRECTIONS = {
   jp2cn: { label: '日本 → 中国', currency: '元' },
   cn2jp: { label: '中国 → 日本', currency: '元' }
@@ -22,55 +21,12 @@ Page({
     visibleItems: [],
     purchasedItems: [],
     notifyEnabled: Boolean(config.subscribeTemplateId),
-    editing: null,
-    // 家族グループ（#5）: loading / apply / pending / approved
-    groupState: 'loading',
-    myName: '',
-    applyName: '',
-    isAdmin: false,
-    members: [],
-    pendingCount: 0,
-    showMembers: false
+    editing: null
   },
 
   onLoad() {
-    this.checkMembership();
-  },
-
-  onShow() {
-    // 申請中は承認されたか再確認する
-    if (this.data.groupState === 'pending') this.checkMembership();
-  },
-
-  // メンバー状態を確認し、承認済みのときだけリストを購読する（承認前は不可視）
-  checkMembership() {
-    group.fetchMe().then(res => {
-      if (!res || !res.ok) {
-        this.setData({ groupState: 'apply' });
-        return;
-      }
-      const me = res.member;
-      if (group.canViewList(me)) {
-        this.setData({
-          groupState: 'approved',
-          myName: me.displayName || '',
-          isAdmin: group.isAdmin(me)
-        });
-        this.subscribe();
-        this.loadMembers();
-      } else if (me && me.status === 'pending') {
-        this.setData({ groupState: 'pending', myName: me.displayName || '' });
-      } else {
-        // 誰でも申請できる（承認制）。却下後の再申請もここ
-        this.setData({
-          groupState: 'apply',
-          applyName: (me && me.displayName) || this.data.applyName
-        });
-      }
-    }).catch(() => {
-      wx.showToast({ title: '加载失败，请重试', icon: 'none' });
-      this.setData({ groupState: 'apply' });
-    });
+    // 申請・承認なしで、開いたらすぐリストを表示する
+    this.subscribe();
   },
 
   subscribe() {
@@ -78,81 +34,6 @@ Page({
     this.unsubscribe = store.subscribeItems(
       items => this.setData({ items }, () => this.refresh()),
       () => wx.showToast({ title: '加载失败，请重试', icon: 'none' }));
-  },
-
-  onApplyNameInput(e) { this.setData({ applyName: e.detail.value }); },
-
-  submitApply() {
-    const name = group.normalizeDisplayName(this.data.applyName);
-    if (!name) {
-      wx.showToast({ title: '请输入你的名字', icon: 'none' });
-      return;
-    }
-    group.apply(name).then(res => {
-      if (!res || !res.ok) {
-        wx.showToast({
-          title: '申请失败，请重试',
-          icon: 'none'
-        });
-        return;
-      }
-      if (group.canViewList(res.member)) {
-        wx.showToast({ title: '欢迎加入', icon: 'success' });
-      } else {
-        wx.showToast({ title: '已提交申请', icon: 'success' });
-      }
-      this.checkMembership();
-    }).catch(() => wx.showToast({ title: '申请失败，请重试', icon: 'none' }));
-  },
-
-
-  loadMembers() {
-    group.fetchMembers().then(res => {
-      if (!res || !res.ok) return;
-      const members = group.sortMembers(res.members).map(m => Object.assign({}, m, {
-        statusLabel: m.role === 'admin' ? '管理员'
-          : m.status === 'approved' ? '成员'
-          : m.status === 'pending' ? '待批准' : '已拒绝',
-        actions: group.adminActionsFor(
-          { role: this.data.isAdmin ? 'admin' : 'member', status: 'approved' }, m)
-      }));
-      this.setData({ members, pendingCount: group.pendingCount(res.members) });
-    }).catch(() => {});
-  },
-
-  openMembers() {
-    this.setData({ showMembers: true });
-    this.loadMembers();
-  },
-
-  closeMembers() { this.setData({ showMembers: false }); },
-
-  memberAction(e) {
-    const action = e.currentTarget.dataset.action;
-    const id = e.currentTarget.dataset.id;
-    const run = () => {
-      const fn = action === 'approve' ? group.approve
-        : action === 'reject' ? group.reject : group.remove;
-      fn(id).then(res => {
-        if (!res || !res.ok) {
-          wx.showToast({ title: '操作失败，请重试', icon: 'none' });
-          return;
-        }
-        wx.showToast({ title: '已处理', icon: 'success' });
-        this.loadMembers();
-      }).catch(() => wx.showToast({ title: '操作失败，请重试', icon: 'none' }));
-    };
-    if (action === 'remove') {
-      wx.showModal({
-        title: '移除这位成员？',
-        content: e.currentTarget.dataset.name || '',
-        confirmText: '移除',
-        confirmColor: '#e64340',
-        success: res => { if (res.confirm) run(); }
-      });
-    } else {
-      run();
-    }
   },
 
   onUnload() {
