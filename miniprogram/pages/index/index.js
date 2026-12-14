@@ -144,12 +144,20 @@ Page({
   },
 
   // 購入済み数を増減する（#15）。全部買えたら已购买へ移る
+  // 先に画面へ反映してからクラウドへ送る（タップ反応を速くする）。
+  // watch で届く最新データが最終的な正になる。
+  applyOptimistic(id, patch) {
+    const items = this.data.items.map(i => i._id === id ? Object.assign({}, i, patch) : i);
+    this.setData({ items }, () => this.refresh());
+    store.updateItem(id, patch);
+  },
+
   stepPurchased(e) {
     const id = e.currentTarget.dataset.id;
     if (this.swipeBlocksTap(id)) return;
     const delta = parseInt(e.currentTarget.dataset.delta, 10) || 0;
     const item = this.data.items.find(i => i._id === id);
-    if (item) store.updateItem(id, progress.applyDelta(item, delta));
+    if (item) this.applyOptimistic(id, progress.applyDelta(item, delta));
   },
 
   // 購入希望数を増減する（#34）。購入済み数は保持される
@@ -158,7 +166,7 @@ Page({
     if (this.swipeBlocksTap(id)) return;
     const delta = parseInt(e.currentTarget.dataset.delta, 10) || 0;
     const item = this.data.items.find(i => i._id === id);
-    if (item) store.updateItem(id, progress.applyQuantity(item, item.quantity + delta));
+    if (item) this.applyOptimistic(id, progress.applyQuantity(item, item.quantity + delta));
   },
 
   // 通知の同意を取る（#10）。一次性订阅は同意1回で1通送れる。
