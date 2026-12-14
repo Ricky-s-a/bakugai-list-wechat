@@ -5,7 +5,7 @@
 //   { groupId, direction: 'jp2cn'|'cn2jp', name, quantity, memo,
 //     requester, requestedPrice, purchasedPrice, purchased, purchasedQuantity, photo, recipient,
 //     createdAt, updatedAt }
-// 権限は「グループメンバーのみ読み書き可」を想定（設定手順は docs/development.md）。
+// 申請・承認はなく、体験版を開ける家族がそのまま読み書きする。
 const config = require('../config.js');
 
 const SAMPLE_ITEMS = [
@@ -106,7 +106,7 @@ function removeItem(id) {
   return Promise.resolve();
 }
 
-// 自分の openid を取得する（依頼者の自動記録・メンバー判定に使う。#5）。
+// 自分の openid を取得する。
 // クラウド未設定時は null。
 function getOpenId() {
   if (!isCloud()) return Promise.resolve(null);
