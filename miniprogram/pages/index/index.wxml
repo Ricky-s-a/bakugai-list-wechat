@@ -1,4 +1,34 @@
+<view wx:if="{{groupState === 'loading'}}" class="gate">
+  <view class="gate-title">爆买清单</view>
+  <view class="gate-note">正在确认成员身份…</view>
+</view>
+
+<view wx:elif="{{groupState === 'apply'}}" class="gate">
+  <view class="gate-title">加入爆买清单</view>
+  <view class="gate-note">这是家人共用的购物清单。填上你的名字，提交申请后等管理员批准就能一起用了。</view>
+  <input class="gate-input" value="{{applyName}}" bindinput="onApplyNameInput"
+         placeholder="你的名字（例如：妈妈）" maxlength="20" />
+  <button class="gate-button" bindtap="submitApply">提交申请</button>
+</view>
+
+<view wx:elif="{{groupState === 'inviteOnly'}}" class="gate">
+  <view class="gate-title">爆买清单</view>
+  <view class="gate-note">这是家人共用的购物清单，只接受邀请。请让家人把邀请卡片发给你，再从卡片打开申请加入。</view>
+</view>
+
+<view wx:elif="{{groupState === 'pending'}}" class="gate">
+  <view class="gate-title">申请已提交</view>
+  <view class="gate-note">{{myName}}，正在等管理员批准。批准后就能看到清单了。</view>
+  <button class="gate-button" bindtap="checkMembership">刷新状态</button>
+</view>
+
+<block wx:elif="{{groupState === 'approved'}}">
 <view class="container">
+  <view class="group-row">
+    <view class="group-me">{{myName}}{{isAdmin ? '（管理员）' : ''}}</view>
+    <button class="group-button" open-type="share">邀请家人</button>
+    <view class="group-button" bindtap="openMembers">成员{{pendingCount > 0 ? '（' + pendingCount + ' 待批准）' : ''}}</view>
+  </view>
   <view wx:if="{{notifyEnabled}}" class="photo-row">
     <view class="photo-button" bindtap="requestNotify">开启新请求通知</view>
   </view>
@@ -56,18 +86,10 @@
 
 <view class="bottom-bar">
   <view class="bottom-tab {{direction === 'jp2cn' ? 'active' : ''}}"
-        data-direction="jp2cn" bindtap="switchDirection">
-    <view class="tab-flags">🇯🇵 → 🇨🇳</view>
-    <view class="tab-main">在日本买</view>
-    <view class="tab-sub">带回中国</view>
-  </view>
+        data-direction="jp2cn" bindtap="switchDirection">日本 → 中国</view>
   <view class="bottom-add" bindtap="goAdd">＋ 添加</view>
   <view class="bottom-tab {{direction === 'cn2jp' ? 'active' : ''}}"
-        data-direction="cn2jp" bindtap="switchDirection">
-    <view class="tab-flags">🇨🇳 → 🇯🇵</view>
-    <view class="tab-main">在中国买</view>
-    <view class="tab-sub">带回日本</view>
-  </view>
+        data-direction="cn2jp" bindtap="switchDirection">中国 → 日本</view>
 </view>
 <view wx:if="{{editing}}" class="sheet-mask" bindtap="closeEdit">
   <view class="sheet" catchtap="noop">
@@ -121,3 +143,24 @@
     </view>
   </view>
 </view>
+<view wx:if="{{showMembers}}" class="sheet-mask" bindtap="closeMembers">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-title">家庭成员</view>
+    <view wx:for="{{members}}" wx:key="_id" class="member-row">
+      <view class="member-main">
+        <view class="member-name">{{item.displayName}}{{item.isSelf ? '（我）' : ''}}</view>
+        <view class="member-status">{{item.statusLabel}}</view>
+      </view>
+      <view wx:if="{{item.actions.length > 0}}" class="member-actions">
+        <view wx:for="{{item.actions}}" wx:for-item="act" wx:key="*this"
+              class="member-action {{act === 'approve' ? 'approve' : ''}}"
+              data-action="{{act}}" data-id="{{item._id}}" data-name="{{item.displayName}}"
+              bindtap="memberAction">{{act === 'approve' ? '批准' : act === 'reject' ? '拒绝' : '移除'}}</view>
+      </view>
+    </view>
+    <view class="gate-note">点「邀请家人」把卡片发到家庭群，家人打开后提交申请，你在这里批准。</view>
+    <button class="gate-button" open-type="share">邀请家人</button>
+    <button class="cancel-button member-close" bindtap="closeMembers">关闭</button>
+  </view>
+</view>
+</block>

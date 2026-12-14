@@ -44,9 +44,23 @@
 .step-value { width: 48rpx; text-align: center; align-self: center; }
 .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch;
   background: #fff; border-top: 2rpx solid #eee; padding-bottom: env(safe-area-inset-bottom); }
-.bottom-tab { flex: 1; text-align: center; padding: 20rpx 0; color: #888; display: flex; flex-direction: column; justify-content: center; border-top: 6rpx solid transparent; }
-.bottom-tab.active { color: #07c160; font-weight: bold; background: #e8f8ef; border-top-color: #07c160; }
-.tab-flags { font-size: 32rpx; line-height: 1.3; }
-.tab-main { font-size: 34rpx; line-height: 1.3; }
-.tab-sub { font-size: 24rpx; line-height: 1.3; }
+.bottom-tab { flex: 1; text-align: center; padding: 44rpx 0; color: #666; font-size: 34rpx; }
+.bottom-tab.active { color: #07c160; font-weight: bold; }
 .bottom-add { flex: 1; text-align: center; padding: 44rpx 0; background: #07c160; color: #fff; font-weight: bold; font-size: 36rpx; }
+
+.gate { padding: 96rpx 48rpx; }
+.gate-title { font-size: 44rpx; font-weight: bold; margin-bottom: 24rpx; }
+.gate-note { color: #666; line-height: 1.6; margin-bottom: 32rpx; }
+.gate-input { background: #fff; border-radius: 12rpx; padding: 24rpx; margin-bottom: 24rpx; }
+.gate-button { background: #07c160; color: #fff; font-size: 32rpx; margin-bottom: 16rpx; }
+.group-row { display: flex; align-items: center; gap: 16rpx; margin-bottom: 24rpx; }
+.group-me { flex: 1; color: #666; }
+.group-button { background: #fff; border: 2rpx solid #ddd; border-radius: 999rpx;
+  padding: 12rpx 28rpx; color: #333; font-size: 28rpx; line-height: 1.4; margin: 0; }
+.member-row { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 2rpx solid #f0f0f0; }
+.member-main { flex: 1; }
+.member-status { color: #999; font-size: 24rpx; margin-top: 4rpx; }
+.member-actions { display: flex; gap: 12rpx; }
+.member-action { border: 2rpx solid #ddd; border-radius: 999rpx; padding: 10rpx 24rpx; color: #666; font-size: 28rpx; }
+.member-action.approve { background: #07c160; border-color: #07c160; color: #fff; }
+.member-close { width: 100%; }
