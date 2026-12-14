@@ -30,7 +30,7 @@ let localItems = SAMPLE_ITEMS.slice();
 let localListeners = [];
 
 function isCloud() {
-  return Boolean(config.cloudEnvId && wx.cloud);
+  return Boolean(config.cloudEnvId && typeof wx !== 'undefined' && wx.cloud);
 }
 
 function notifyLocal() {

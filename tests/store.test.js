@@ -1,4 +1,4 @@
-// store.js のローカルモード（cloudEnvId 未設定）の単体テスト。
+// store.js のローカルモード（wx がない環境）の単体テスト。
 // 実行: npm test（Node.js 標準テストランナー、追加パッケージ不要）
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -14,7 +14,7 @@ function collect() {
   return box;
 }
 
-test('クラウド未設定ではローカルモードになる', async () => {
+test('wx がない環境ではローカルモードになる', async () => {
   assert.equal(store.isCloud(), false);
   assert.equal(await store.getOpenId(), null);
 });
