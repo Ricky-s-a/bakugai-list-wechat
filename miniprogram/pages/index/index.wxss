@@ -15,7 +15,7 @@
 .item-main { flex: 1; }
 .item-sub { color: #999; font-size: 24rpx; margin-top: 6rpx; }
 .price { color: #666; }
-.sheet-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0,0,0,0.4); display: flex; align-items: flex-end; }
+.sheet-mask { z-index: 100; position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0,0,0,0.4); display: flex; align-items: flex-end; }
 .sheet { background: #fff; width: 100%; border-radius: 24rpx 24rpx 0 0; padding: 32rpx 24rpx 48rpx; box-sizing: border-box; }
 .sheet-title { font-size: 32rpx; font-weight: bold; margin-bottom: 24rpx; }
 .field { display: flex; align-items: center; margin-bottom: 20rpx; }
@@ -42,7 +42,7 @@
 .container { padding-bottom: 200rpx; }
 .steppers { display: flex; flex-direction: column; gap: 10rpx; flex-shrink: 0; }
 .step-value { width: 48rpx; text-align: center; align-self: center; }
-.bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch;
+.bottom-bar { z-index: 10; position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch;
   background: #fff; border-top: 2rpx solid #eee; padding-bottom: env(safe-area-inset-bottom); }
 .bottom-tab { flex: 1; text-align: center; padding: 20rpx 0; color: #888; display: flex; flex-direction: column; justify-content: center; border-top: 6rpx solid transparent; }
 .bottom-tab.active { color: #07c160; font-weight: bold; background: #e8f8ef; border-top-color: #07c160; }
