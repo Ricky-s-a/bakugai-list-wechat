@@ -11,11 +11,6 @@
   <button class="gate-button" bindtap="submitApply">提交申请</button>
 </view>
 
-<view wx:elif="{{groupState === 'inviteOnly'}}" class="gate">
-  <view class="gate-title">爆买清单</view>
-  <view class="gate-note">这是家人共用的购物清单，只接受邀请。请让家人把邀请卡片发给你，再从卡片打开申请加入。</view>
-</view>
-
 <view wx:elif="{{groupState === 'pending'}}" class="gate">
   <view class="gate-title">申请已提交</view>
   <view class="gate-note">{{myName}}，正在等管理员批准。批准后就能看到清单了。</view>
@@ -26,7 +21,6 @@
 <view class="container">
   <view class="group-row">
     <view class="group-me">{{myName}}{{isAdmin ? '（管理员）' : ''}}</view>
-    <button class="group-button" open-type="share">邀请家人</button>
     <view class="group-button" bindtap="openMembers">成员{{pendingCount > 0 ? '（' + pendingCount + ' 待批准）' : ''}}</view>
   </view>
   <view wx:if="{{notifyEnabled}}" class="photo-row">
@@ -158,8 +152,7 @@
               bindtap="memberAction">{{act === 'approve' ? '批准' : act === 'reject' ? '拒绝' : '移除'}}</view>
       </view>
     </view>
-    <view class="gate-note">点「邀请家人」把卡片发到家庭群，家人打开后提交申请，你在这里批准。</view>
-    <button class="gate-button" open-type="share">邀请家人</button>
+    <view class="gate-note">家人打开小程序提交申请后，你在这里批准。</view>
     <button class="cancel-button member-close" bindtap="closeMembers">关闭</button>
   </view>
 </view>

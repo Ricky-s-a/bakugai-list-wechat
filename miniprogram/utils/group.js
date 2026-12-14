@@ -31,9 +31,9 @@ function isAdmin(member) {
 }
 
 // 参加申請の扱いを決める（サーバ側 apply と同じ規則）。
-// members: 既存メンバー記録の一覧、openid: 申請者、invited: 招待カード経由か
-// 戻り値: { action: 'bootstrap'|'pending'|'already-approved'|'already-pending'|'invite-required' }
-function decideApply(members, openid, invited) {
+// members: 既存メンバー記録の一覧、openid: 申請者。誰でも申請できる（承認制）
+// 戻り値: { action: 'bootstrap'|'pending'|'already-approved'|'already-pending' }
+function decideApply(members, openid) {
   const list = Array.isArray(members) ? members : [];
   const mine = list.find(m => m && (m.openid === openid || m._openid === openid));
   if (mine && mine.status === STATUS.APPROVED) return { action: 'already-approved' };
@@ -41,8 +41,6 @@ function decideApply(members, openid, invited) {
   const hasApproved = list.some(m => m && m.status === STATUS.APPROVED);
   // 最初の参加者は管理者として自動承認（ブートストラップ）
   if (!hasApproved) return { action: 'bootstrap' };
-  // 却下された人の再申請も含め、招待カード経由でなければ申請できない
-  if (!invited) return { action: 'invite-required' };
   return { action: 'pending' };
 }
 
@@ -102,8 +100,8 @@ function fetchMe() {
   });
 }
 
-function apply(displayName, invited) {
-  return callGroup('apply', { displayName: normalizeDisplayName(displayName), invited: Boolean(invited) })
+function apply(displayName) {
+  return callGroup('apply', { displayName: normalizeDisplayName(displayName) })
     .then(res => {
       if (res && res.ok) cachedMember = res.member || cachedMember;
       return res;

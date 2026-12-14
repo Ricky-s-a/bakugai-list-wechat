@@ -32,24 +32,22 @@ test('管理者は承認済みの admin だけ', () => {
 });
 
 test('最初の参加者はブートストラップで管理者になる', () => {
-  assert.equal(group.decideApply([], 'x', false).action, 'bootstrap');
+  assert.equal(group.decideApply([], 'x').action, 'bootstrap');
   // 申請中しかいなければ、まだ承認済みがいないのでブートストラップ
-  assert.equal(group.decideApply([pending], 'x', false).action, 'bootstrap');
+  assert.equal(group.decideApply([pending], 'x').action, 'bootstrap');
 });
 
-test('招待カード経由でなければ申請できない', () => {
-  assert.equal(group.decideApply([admin], 'x', false).action, 'invite-required');
-  assert.equal(group.decideApply([admin], 'x', true).action, 'pending');
+test('誰でも申請できる（承認待ちになる）', () => {
+  assert.equal(group.decideApply([admin], 'x').action, 'pending');
 });
 
 test('承認済み・申請中の再申請はそのまま返す', () => {
-  assert.equal(group.decideApply([admin, member], 'b', false).action, 'already-approved');
-  assert.equal(group.decideApply([admin, pending], 'c', false).action, 'already-pending');
+  assert.equal(group.decideApply([admin, member], 'b').action, 'already-approved');
+  assert.equal(group.decideApply([admin, pending], 'c').action, 'already-pending');
 });
 
-test('却下された人は招待経由で再申請できる', () => {
-  assert.equal(group.decideApply([admin, rejected], 'd', true).action, 'pending');
-  assert.equal(group.decideApply([admin, rejected], 'd', false).action, 'invite-required');
+test('却下された人は再申請できる', () => {
+  assert.equal(group.decideApply([admin, rejected], 'd').action, 'pending');
 });
 
 test('管理者の操作: 申請中は承認/却下/削除、承認済みは削除のみ', () => {

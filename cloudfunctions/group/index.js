@@ -1,4 +1,4 @@
-// 家族グループ（#5）。招待カード → 参加申請 → 管理者承認 → メンバー。
+// 家族グループ（#5）。参加申請（誰でも可） → 管理者承認 → メンバー。
 //
 // members コレクションの権限は「仅创建者可读写」のため、他人の申請の
 // 閲覧・承認・削除はクライアントから直接できない。すべてこの云函数を
@@ -84,9 +84,6 @@ exports.main = async (event) => {
     }
     // 最初の参加者は管理者として自動承認（ブートストラップ）
     const bootstrap = !hasApproved;
-    if (!bootstrap && !event.invited) {
-      return { ok: false, error: 'INVITE_REQUIRED' };
-    }
     const data = {
       groupId,
       openid: OPENID,
