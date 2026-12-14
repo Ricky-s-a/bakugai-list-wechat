@@ -20,6 +20,8 @@ exports.main = async (event) => {
 
   const members = await db.collection('members').get();
   const targets = members.data
+    // 承認済みメンバーだけ（status のない旧記録は承認済みとして扱う。#5）
+    .filter(m => !m.status || m.status === 'approved')
     .map(m => m.openid || m._openid)
     .filter(openid => openid && openid !== OPENID);
 

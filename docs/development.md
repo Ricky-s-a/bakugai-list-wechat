@@ -30,7 +30,8 @@
    `subscriptions` を作成する。権限は #55 の方針で設定する
    （`items` はグループメンバーのみ読み書き可、`members` と
    `subscriptions` は自分の記録のみ。承認・削除は管理者のみ）。
-4. `cloudfunctions/login` と `cloudfunctions/notify` を右クリックして
+4. `cloudfunctions/login`、`cloudfunctions/notify`、
+   `cloudfunctions/group`（家族グループ #5）を右クリックして
    「上传并部署：云端安装依赖」でデプロイする。
 5. `miniprogram/config.js` の `cloudEnvId` に環境 ID を入れる。
    以後はデータが云数据库に保存され、家族間でリアルタイムに
@@ -48,15 +49,22 @@
 
 | フィールド | 内容 |
 | --- | --- |
-| `groupId` | 家族グループ ID（#5 までは固定値 `family`） |
+| `groupId` | 家族グループ ID（固定値 `family`） |
 | `direction` | `jp2cn`（日本→中国）/ `cn2jp`（中国→日本） |
 | `name` / `quantity` / `memo` | 商品名 / 数量 / メモ |
-| `requester` | 依頼者（#5 でメンバー表示名に置き換え） |
+| `requester` | 依頼者（メンバー表示名を自動記録） |
 | `requestedPrice` / `purchasedPrice` | 依頼価格 / 購入価格（両方向とも元） |
 | `purchased` / `purchasedQuantity` | 購入済みかどうか / 購入済み数量（履歴として残す） |
 | `recipient` | 受け取り人（代理依頼時、任意） |
 | `photo` | 写真の云存储 fileID（任意） |
 | `createdAt` / `updatedAt` | 作成・更新時刻（ミリ秒） |
+
+家族グループ（#5）: 招待カード（`?invite=1`）→ 表示名を入力して参加申請 →
+管理者が承認してメンバーになる。承認前はリストが見えない。最初の参加者は
+管理者として自動承認される。`members` の権限は「仅创建者可读写」のため、
+申請の閲覧・承認・却下・削除は云函数 `group` 経由で、管理者チェックは
+サーバ側で行う。メンバー記録は
+`{ groupId, openid, displayName, role, status, appliedAt, approvedAt, updatedAt }`。
 
 ## テスト
 
