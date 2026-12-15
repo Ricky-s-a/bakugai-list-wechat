@@ -123,11 +123,10 @@
       <input class="field-input" value="{{editing.recipient}}" data-field="recipient"
              bindinput="onEditInput" placeholder="可留空" />
     </view>
-    <view class="field-note">{{editing.requester}} 请求</view>
     <view class="sheet-actions">
       <button class="delete-button" bindtap="deleteItem">删除</button>
       <button class="cancel-button" bindtap="closeEdit">取消</button>
-      <button class="save-button" bindtap="saveEdit">保存</button>
+      <button class="save-button" bindtap="saveEdit" disabled="{{editSaving}}">{{editSaving ? '保存中…' : '保存'}}</button>
     </view>
   </view>
 </view>

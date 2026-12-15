@@ -40,6 +40,6 @@
   </view>
   <view class="sheet-actions">
     <button class="cancel-button" bindtap="cancel">取消</button>
-    <button class="save-button" bindtap="submit">保存</button>
+    <button class="save-button" bindtap="submit" disabled="{{submitting}}">{{submitting ? '保存中…' : '保存'}}</button>
   </view>
 </view>
