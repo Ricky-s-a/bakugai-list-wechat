@@ -96,7 +96,7 @@ function addItem(item) {
             data: {
               templateId: config.subscribeTemplateId,
               itemName: data.name,
-              quantity: data.quantity
+              requesterName: data.requester
             }
           }).catch(() => {});
         }
