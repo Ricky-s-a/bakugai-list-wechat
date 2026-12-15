@@ -90,6 +90,56 @@ test('購読解除後は通知されない', async () => {
   await store.removeItem(item._id);
 });
 
+test('incrementItem は現在値に増減し下限で止まる（#69 ローカル）', async () => {
+  const box = collect();
+  await store.addItem({
+    direction: 'jp2cn', name: 'テスト商品E', quantity: 5, memo: '',
+    requester: '我', requestedPrice: null, purchasedPrice: null,
+    purchased: false, purchasedQuantity: 2
+  });
+  const item = box.items.find(i => i.name === 'テスト商品E');
+  await store.incrementItem(item._id, 'purchasedQuantity', 1, { purchased: false });
+  await store.incrementItem(item._id, 'purchasedQuantity', 1, { purchased: false });
+  let updated = box.items.find(i => i._id === item._id);
+  assert.equal(updated.purchasedQuantity, 4);
+  await store.incrementItem(item._id, 'purchasedQuantity', -99, { purchased: false });
+  updated = box.items.find(i => i._id === item._id);
+  assert.equal(updated.purchasedQuantity, 0);
+  await store.incrementItem(item._id, 'quantity', -99, { purchased: true });
+  updated = box.items.find(i => i._id === item._id);
+  assert.equal(updated.quantity, 1);
+  assert.equal(updated.purchased, true);
+  box.unsubscribe();
+  await store.removeItem(item._id);
+});
+
+test('incrementItem はクラウド時に db.command.inc で送る（#69）', async () => {
+  let sent = null;
+  global.wx = {
+    cloud: {
+      database: () => ({
+        command: { inc: delta => ({ __inc: delta }) },
+        collection: () => ({
+          doc: id => ({
+            update: ({ data }) => { sent = { id, data }; return Promise.resolve(); }
+          })
+        })
+      })
+    }
+  };
+  try {
+    assert.equal(store.isCloud(), true);
+    await store.incrementItem('item-1', 'purchasedQuantity', 1, { purchased: true });
+    assert.equal(sent.id, 'item-1');
+    assert.deepEqual(sent.data.purchasedQuantity, { __inc: 1 });
+    assert.equal(sent.data.purchased, true);
+    assert.equal(typeof sent.data.updatedAt, 'number');
+  } finally {
+    delete global.wx;
+  }
+  assert.equal(store.isCloud(), false);
+});
+
 test('watch再接続の待ち時間は倍々に伸びて上限で止まる（#73）', () => {
   assert.equal(store.reconnectDelay(0), 1000);
   assert.equal(store.reconnectDelay(1), 2000);
