@@ -62,6 +62,9 @@ Page({
     });
   },
 
+  // 選択した写真を外す（#8）。submit 時は photo なしで保存される
+  removePhoto() { this.setData({ photo: '' }); },
+
   previewPhoto() {
     if (this.data.photo) {
       wx.previewImage({ urls: [this.data.photo], current: this.data.photo });
