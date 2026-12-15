@@ -7,5 +7,5 @@ module.exports = {
   groupId: 'family',
   // 订阅消息テンプレートID（#10）。公众平台で申請したらここに入れる。
   // 空の間は通知ボタン自体を表示しない。
-  subscribeTemplateId: ''
+  subscribeTemplateId: 'OaC48KRT1-AjPetNF4U-RvlHhL18upuPzGJy-Gls2Yo'
 };
