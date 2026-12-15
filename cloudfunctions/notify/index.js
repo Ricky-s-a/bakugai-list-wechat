@@ -7,7 +7,6 @@
 // 前提:
 // - 公众平台 → 功能 → 订阅消息 でテンプレートを申請し、
 //   miniprogram/config.js の subscribeTemplateId に設定する
-//   テンプレート「待办事项提醒」: 物品名称(thing1)・事项数目(number1)
 // - コレクション subscriptions に同意記録が入っている
 //   { _openid, templateId, remainingQuota, acceptedAt }
 const cloud = require('wx-server-sdk');
@@ -17,7 +16,7 @@ const _ = db.command;
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
-  const { templateId, itemName, quantity } = event;
+  const { templateId, itemName, requesterName } = event;
   if (!templateId) return { ok: false, error: 'NO_TEMPLATE' };
 
   // 同意記録のある人（依頼者本人を除く）へ、1人1通だけ送る。
@@ -43,7 +42,7 @@ exports.main = async (event) => {
         page: 'pages/index/index',
         data: {
           thing1: { value: (itemName || '').slice(0, 20) },
-          number1: { value: String(quantity || 1) }
+          thing2: { value: (requesterName || '').slice(0, 20) }
         }
       });
       await db.collection('subscriptions').doc(quota._id)
