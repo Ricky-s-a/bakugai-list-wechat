@@ -117,6 +117,7 @@
       <view class="photo-button" data-target="edit" bindtap="choosePhoto">＋ 照片</view>
       <image wx:if="{{editing.photo}}" class="thumb" src="{{editing.photo}}"
              mode="aspectFill" data-url="{{editing.photo}}" bindtap="previewPhoto" />
+      <view wx:if="{{editing.photo}}" class="photo-delete" bindtap="removePhoto">删除照片</view>
     </view>
     <view class="field">
       <view class="field-label">给谁（代买时填）</view>

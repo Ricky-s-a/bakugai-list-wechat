@@ -215,6 +215,14 @@ Page({
     });
   },
 
+  // 編集パネルで写真を外す（#8）。保存時に photo: '' が保存される。
+  // photoChanged は false のままにしてアップロードを走らせない
+  // （saveEdit は photoChanged でないとき ed.photo をそのまま保存する）。
+  // クラウドストレージ上の実ファイル削除は #76 で別途。
+  removePhoto() {
+    this.setData({ 'editing.photo': '', 'editing.photoChanged': false });
+  },
+
   previewPhoto(e) {
     const url = e.currentTarget.dataset.url;
     if (url) wx.previewImage({ urls: [url], current: url });

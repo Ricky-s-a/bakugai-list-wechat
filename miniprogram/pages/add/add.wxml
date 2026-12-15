@@ -32,6 +32,7 @@
     <view class="photo-button" bindtap="choosePhoto">＋ 照片</view>
     <image wx:if="{{photo}}" class="thumb" src="{{photo}}"
            mode="aspectFill" bindtap="previewPhoto" />
+    <view wx:if="{{photo}}" class="photo-delete" bindtap="removePhoto">删除照片</view>
   </view>
   <view class="field">
     <view class="field-label">给谁（代买时填）</view>
