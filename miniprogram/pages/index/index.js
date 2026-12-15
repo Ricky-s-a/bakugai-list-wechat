@@ -2,6 +2,7 @@
 // 未配置云开发环境时用本地示例，配置后（#2, #3）自动切换为云数据库实时同步。
 const store = require('../../utils/store.js');
 const progress = require('../../utils/progress.js');
+const editUtil = require('../../utils/edit.js');
 const swipeUtil = require('../../utils/swipe.js');
 const config = require('../../config.js');
 const DIRECTIONS = {
@@ -160,11 +161,15 @@ Page({
 
   // 購入済み数を増減する（#15）。全部買えたら已购买へ移る
   // 先に画面へ反映してからクラウドへ送る（タップ反応を速くする）。
-  // watch で届く最新データが最終的な正になる。
-  applyOptimistic(id, patch) {
+  // 送信は絶対値の上書きではなく inc の相対更新にする（#69）。
+  // 2人が同時に押しても両方の増減がサーバー側で順に適用される。
+  // purchased フラグは手元の値からの推定で一緒に送るが、表示の
+  // 完了判定は purchasedQuantity から導く（progress.isComplete）ため、
+  // フラグが一瞬ずれても watch で届く最新値が最終的な正になる。
+  applyOptimistic(id, patch, send) {
     const items = this.data.items.map(i => i._id === id ? Object.assign({}, i, patch) : i);
     this.setData({ items }, () => this.refresh());
-    store.updateItem(id, patch);
+    send();
   },
 
   stepPurchased(e) {
@@ -172,7 +177,18 @@ Page({
     if (this.swipeBlocksTap(id)) return;
     const delta = parseInt(e.currentTarget.dataset.delta, 10) || 0;
     const item = this.data.items.find(i => i._id === id);
-    if (item) this.applyOptimistic(id, progress.applyDelta(item, delta));
+    if (!item) return;
+    const patch = progress.applyDelta(item, delta);
+    // 下限0で止まる分は送らない。手元が0で − を押しても
+    // inc(-1) でサーバー側が負にならないようにする（#69）
+    const effective = patch.purchasedQuantity - progress.purchasedOf(item);
+    if (!effective) return;
+    this.applyOptimistic(id, patch, () => {
+      // purchasedQuantity がない旧データは inc だと推定値を失うため絶対値で送る
+      if (item.purchasedQuantity == null) store.updateItem(id, patch);
+      else store.incrementItem(id, 'purchasedQuantity', effective,
+        { purchased: patch.purchased });
+    });
   },
 
   // 購入希望数を増減する（#34）。購入済み数は保持される
@@ -181,7 +197,14 @@ Page({
     if (this.swipeBlocksTap(id)) return;
     const delta = parseInt(e.currentTarget.dataset.delta, 10) || 0;
     const item = this.data.items.find(i => i._id === id);
-    if (item) this.applyOptimistic(id, progress.applyQuantity(item, item.quantity + delta));
+    if (!item) return;
+    const patch = progress.applyQuantity(item, item.quantity + delta);
+    // 下限1で止まる分は送らない（#69）。購入済み数は送らず、
+    // 他者が同時に変えた購入済み数を上書きしない
+    const effective = patch.quantity - progress.clampQuantity(item.quantity);
+    if (!effective) return;
+    this.applyOptimistic(id, patch, () =>
+      store.incrementItem(id, 'quantity', effective, { purchased: patch.purchased }));
   },
 
   // 通知の同意を取る（#10）。一次性订阅は同意1回で1通送れる。
@@ -245,7 +268,18 @@ Page({
         requester: item.requester,
         photo: item.photo || '',
         photoChanged: false,
-        recipient: item.recipient || ''
+        recipient: item.recipient || '',
+        // 差分保存（#69）用に、開いた時点の値を保存形式で控える
+        original: {
+          name: item.name,
+          quantity: progress.clampQuantity(item.quantity),
+          purchasedQuantity: progress.purchasedOf(item),
+          memo: item.memo || '',
+          recipient: item.recipient || '',
+          requestedPrice: item.requestedPrice == null ? null : item.requestedPrice,
+          purchasedPrice: item.purchasedPrice == null ? null : item.purchasedPrice,
+          photo: item.photo || ''
+        }
       }
     });
   },
@@ -274,17 +308,22 @@ Page({
     const item = this.data.items.find(i => i._id === ed.id) || {};
     const qtyFields = progress.applyQuantity(item, ed.quantity);
     const bought = Math.max(parseInt(ed.purchasedQuantity, 10) || 0, 0);
-    const save = photoValue => store.updateItem(ed.id, {
-      photo: photoValue,
-      name,
-      quantity: qtyFields.quantity,
-      purchasedQuantity: bought,
-      purchased: bought >= qtyFields.quantity,
-      memo: ed.memo.trim(),
-      recipient: ed.recipient.trim(),
-      requestedPrice: parsePrice(ed.requestedPrice),
-      purchasedPrice: parsePrice(ed.purchasedPrice)
-    });
+    // 変えたフィールドだけ送る（#69）。シートを開いている間に他者が
+    // 変えた購入済み数などを、開いた時点の古い値で上書きしない
+    const save = photoValue => {
+      const patch = editUtil.buildEditPatch(ed.original, {
+        photo: photoValue,
+        name,
+        quantity: qtyFields.quantity,
+        purchasedQuantity: bought,
+        memo: ed.memo.trim(),
+        recipient: ed.recipient.trim(),
+        requestedPrice: parsePrice(ed.requestedPrice),
+        purchasedPrice: parsePrice(ed.purchasedPrice)
+      });
+      if (!Object.keys(patch).length) return Promise.resolve();
+      return store.updateItem(ed.id, patch);
+    };
     // アップロード・保存の完了を待ってから閉じる。
     // 失敗したらパネルを残し、編集内容を消さない（#70/#71）
     this.setData({ editSaving: true });

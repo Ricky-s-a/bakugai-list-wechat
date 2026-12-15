@@ -120,6 +120,35 @@ function updateItem(id, fields) {
   return Promise.resolve();
 }
 
+// 数値フィールドを相対更新する（#69）。
+// 手元の値に増減した結果を保存すると、2人が同時に操作したときに
+// 片方の更新が古い値で上書きされて消える。クラウド時は
+// db.command.inc(delta) で「delta だけ増減せよ」と送り、サーバー側で
+// 順に適用させる。fields は一緒に送る絶対値フィールド
+// （purchased フラグなど。増減対象フィールド自体は含めない）。
+// ローカル時は現在値に delta を足し、下限（購入済み数0・依頼数1）で止める。
+const INCREMENT_MIN = { purchasedQuantity: 0, quantity: 1 };
+
+function incrementItem(id, field, delta, fields) {
+  const extra = fields || {};
+  if (isCloud()) {
+    const db = wx.cloud.database();
+    const data = Object.assign({}, extra, {
+      [field]: db.command.inc(delta),
+      updatedAt: Date.now()
+    });
+    return db.collection('items').doc(id).update({ data });
+  }
+  localItems = localItems.map(i => {
+    if (i._id !== id) return i;
+    const min = INCREMENT_MIN[field] || 0;
+    const value = Math.max((parseInt(i[field], 10) || 0) + delta, min);
+    return Object.assign({}, i, extra, { [field]: value, updatedAt: Date.now() });
+  });
+  notifyLocal();
+  return Promise.resolve();
+}
+
 function removeItem(id) {
   if (isCloud()) {
     return wx.cloud.database().collection('items').doc(id).remove();
@@ -150,6 +179,6 @@ function uploadPhoto(tempPath) {
 }
 
 module.exports = {
-  isCloud, subscribeItems, addItem, updateItem, removeItem, getOpenId,
+  isCloud, subscribeItems, addItem, updateItem, incrementItem, removeItem, getOpenId,
   uploadPhoto, reconnectDelay
 };
