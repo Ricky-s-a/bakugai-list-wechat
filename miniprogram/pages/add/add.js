@@ -15,7 +15,8 @@ Page({
     photo: '',
     defaultItems: [],
     pickerOptions: [],
-    items: []
+    items: [],
+    submitting: false
   },
 
   onLoad(options) {
@@ -68,6 +69,7 @@ Page({
   },
 
   submit() {
+    if (this.data.submitting) return; // 連打による重複登録を防ぐ（#70）
     const name = this.data.name.trim();
     if (!name) {
       wx.showToast({ title: '请输入商品名', icon: 'none' });
@@ -78,20 +80,22 @@ Page({
     const price = parseFloat(this.data.requestedPrice);
     const requestedPrice = isNaN(price) || price < 0 ? null : price;
     const recipient = this.data.recipient.trim();
+    this.setData({ submitting: true });
     // 名前入力は強制しないため、依頼者は「我」で記録する
-    const add = photoValue => {
-      store.addItem({
+    // 保存完了を待ってから戻る。失敗したら画面に残って再試行できる（#70）
+    const upload = this.data.photo
+      ? store.uploadPhoto(this.data.photo)
+      : Promise.resolve('');
+    upload
+      .then(photoValue => store.addItem({
         direction: this.data.direction, name, quantity, memo,
         requester: '我', requestedPrice, purchasedPrice: null, recipient,
         purchased: false, purchasedQuantity: 0, photo: photoValue || ''
+      }))
+      .then(() => wx.navigateBack())
+      .catch(() => {
+        this.setData({ submitting: false });
+        wx.showToast({ title: '保存失败，请重试', icon: 'none' });
       });
-      wx.navigateBack();
-    };
-    if (this.data.photo) {
-      store.uploadPhoto(this.data.photo).then(add)
-        .catch(() => wx.showToast({ title: '照片上传失败', icon: 'none' }));
-    } else {
-      add('');
-    }
   }
 });

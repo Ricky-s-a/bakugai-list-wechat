@@ -37,19 +37,42 @@ function notifyLocal() {
   localListeners.forEach(cb => cb(localItems.slice()));
 }
 
+// watch が切れたときの再接続待ち時間。連続失敗で伸ばし、上限で止める（#73）
+function reconnectDelay(retry) {
+  return Math.min(1000 * Math.pow(2, retry), 30000);
+}
+
 // 項目一覧を購読する。クラウド時は watch でリアルタイムに届く。
-// 戻り値は購読解除関数。
+// watch が切れたら間隔を空けて自動で購読し直す（#73）。
+// 戻り値は購読解除関数。解除後は再接続しない。
 function subscribeItems(onChange, onError) {
   if (isCloud()) {
     const db = wx.cloud.database();
-    const watcher = db.collection('items')
-      .where({ groupId: config.groupId })
-      .orderBy('createdAt', 'asc')
-      .watch({
-        onChange: snapshot => onChange(snapshot.docs),
-        onError: err => { if (onError) onError(err); }
-      });
-    return () => watcher.close();
+    let watcher = null;
+    let timer = null;
+    let retry = 0;
+    let closed = false;
+    const start = () => {
+      if (closed) return;
+      watcher = db.collection('items')
+        .where({ groupId: config.groupId })
+        .orderBy('createdAt', 'asc')
+        .watch({
+          onChange: snapshot => { retry = 0; onChange(snapshot.docs); },
+          onError: err => {
+            if (closed) return;
+            if (onError) onError(err);
+            timer = setTimeout(start, reconnectDelay(retry));
+            retry += 1;
+          }
+        });
+    };
+    start();
+    return () => {
+      closed = true;
+      if (timer) clearTimeout(timer);
+      if (watcher) { try { watcher.close(); } catch (e) { /* 切断済みなら無視 */ } }
+    };
   }
   localListeners.push(onChange);
   onChange(localItems.slice());
@@ -128,5 +151,5 @@ function uploadPhoto(tempPath) {
 
 module.exports = {
   isCloud, subscribeItems, addItem, updateItem, removeItem, getOpenId,
-  uploadPhoto
+  uploadPhoto, reconnectDelay
 };

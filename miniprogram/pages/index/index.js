@@ -23,6 +23,7 @@ Page({
     purchasedItems: [],
     notifyEnabled: Boolean(config.subscribeTemplateId),
     editing: null,
+    editSaving: false,
     // 左スワイプ削除: 開いている(またはドラッグ中の)項目とずれ(px)
     swipe: { id: null, x: 0, dragging: false }
   },
@@ -32,15 +33,28 @@ Page({
     this.subscribe();
   },
 
+  onShow() {
+    // バックグラウンド復帰時など、購読がなければ張り直す（#73）。
+    // watch 切断時の再接続自体は store 側で行う。
+    if (!this.unsubscribe) this.subscribe();
+  },
+
   subscribe() {
     if (this.unsubscribe) return;
     this.unsubscribe = store.subscribeItems(
       items => this.setData({ items }, () => this.refresh()),
-      () => wx.showToast({ title: '加载失败，请重试', icon: 'none' }));
+      () => {
+        // 再接続を繰り返す間、トーストを連発しない（#73）
+        const now = Date.now();
+        if (now - (this._lastWatchErrorAt || 0) < 10000) return;
+        this._lastWatchErrorAt = now;
+        wx.showToast({ title: '加载失败，正在重试', icon: 'none' });
+      });
   },
 
   onUnload() {
     if (this.unsubscribe) this.unsubscribe();
+    this.unsubscribe = null;
   },
 
   refresh() {
@@ -241,6 +255,7 @@ Page({
   },
 
   saveEdit() {
+    if (this.data.editSaving) return; // 連打による二重保存を防ぐ（#70）
     const ed = this.data.editing;
     if (!ed) return;
     const name = ed.name.trim();
@@ -262,13 +277,18 @@ Page({
       requestedPrice: parsePrice(ed.requestedPrice),
       purchasedPrice: parsePrice(ed.purchasedPrice)
     });
-    if (ed.photoChanged && ed.photo) {
-      store.uploadPhoto(ed.photo).then(save)
-        .catch(() => wx.showToast({ title: '照片上传失败', icon: 'none' }));
-    } else {
-      save(ed.photo || '');
-    }
-    this.setData({ editing: null });
+    // アップロード・保存の完了を待ってから閉じる。
+    // 失敗したらパネルを残し、編集内容を消さない（#70/#71）
+    this.setData({ editSaving: true });
+    const upload = (ed.photoChanged && ed.photo)
+      ? store.uploadPhoto(ed.photo)
+      : Promise.resolve(ed.photo || '');
+    upload.then(save)
+      .then(() => this.setData({ editing: null, editSaving: false }))
+      .catch(() => {
+        this.setData({ editSaving: false });
+        wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+      });
   },
 
   deleteItem() {

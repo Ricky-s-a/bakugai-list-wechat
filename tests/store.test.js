@@ -89,3 +89,10 @@ test('購読解除後は通知されない', async () => {
   box2.unsubscribe();
   await store.removeItem(item._id);
 });
+
+test('watch再接続の待ち時間は倍々に伸びて上限で止まる（#73）', () => {
+  assert.equal(store.reconnectDelay(0), 1000);
+  assert.equal(store.reconnectDelay(1), 2000);
+  assert.equal(store.reconnectDelay(2), 4000);
+  assert.equal(store.reconnectDelay(10), 30000);
+});
