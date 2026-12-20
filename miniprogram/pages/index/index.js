@@ -5,6 +5,7 @@ const progress = require('../../utils/progress.js');
 const editUtil = require('../../utils/edit.js');
 const swipeUtil = require('../../utils/swipe.js');
 const config = require('../../config.js');
+const datesUtil = require('../../utils/dates.js');
 const DIRECTIONS = {
   jp2cn: { label: '日本 → 中国', currency: '元' },
   cn2jp: { label: '中国 → 日本', currency: '元' }
@@ -77,7 +78,7 @@ Page({
   refresh() {
     const items = this.data.items
       .filter(i => i.direction === this.data.direction)
-      .map(i => Object.assign({}, i, { purchasedQuantity: progress.purchasedOf(i) }));
+      .map(i => Object.assign({}, i, { purchasedQuantity: progress.purchasedOf(i), dateLabel: datesUtil.dateLabel(i) }));
     this.setData({
       visibleItems: items.filter(i => !progress.isComplete(i)),
       purchasedItems: items.filter(i => progress.isComplete(i))
