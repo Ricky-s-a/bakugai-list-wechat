@@ -178,7 +178,21 @@ function uploadPhoto(tempPath) {
     .then(res => res.fileID);
 }
 
+// 写真 fileID を表示用の一時URLに変換する（#85）。
+// 云存储が作成者のみ読み書き可のため、他人の写真は fileID のままでは
+// 表示できない。云函数 photoUrls 経由で一時URLをもらう。
+// 戻り値は { fileID: tempFileURL }。失敗時は空（fileID 表示にフォールバック）。
+function resolvePhotoUrls(fileIDs) {
+  const valid = (fileIDs || []).filter(
+    id => typeof id === "string" && id.startsWith("cloud://")
+  );
+  if (!isCloud() || !valid.length) return Promise.resolve({});
+  return wx.cloud.callFunction({ name: "photoUrls", data: { fileList: valid } })
+    .then(res => (res.result && res.result.urls) || {})
+    .catch(() => ({}));
+}
+
 module.exports = {
   isCloud, subscribeItems, addItem, updateItem, incrementItem, removeItem, getOpenId,
-  uploadPhoto, reconnectDelay
+  uploadPhoto, resolvePhotoUrls, reconnectDelay
 };
