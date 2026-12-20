@@ -163,7 +163,7 @@ function removeItem(id) {
 // クラウド未設定時は null。
 function getOpenId() {
   if (!isCloud()) return Promise.resolve(null);
-  return wx.cloud.callFunction({ name: 'login' })
+  return wx.cloud.callFunction({ name: 'group', data: { action: 'openid' } })
     .then(res => res.result && res.result.openid);
 }
 
@@ -201,7 +201,7 @@ function resolvePhotoUrls(fileIDs) {
     id => typeof id === "string" && id.startsWith("cloud://")
   );
   if (!isCloud() || !valid.length) return Promise.resolve({});
-  return wx.cloud.callFunction({ name: "login", data: { action: "photoUrls", fileList: valid } })
+  return wx.cloud.callFunction({ name: "group", data: { action: "photoUrls", fileList: valid } })
     .then(res => (res.result && res.result.urls) || {})
     .catch(() => ({}));
 }
