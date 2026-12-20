@@ -245,7 +245,7 @@ Page({
   // 編集パネルで写真を選ぶ（#8）。撮影・アルバム両対応
   choosePhoto() {
     wx.chooseMedia({
-      count: 1, mediaType: ['image'], sourceType: ['album', 'camera'],
+      count: 1, mediaType: ['image'], sizeType: ['compressed'], sourceType: ['album', 'camera'],
       success: res => {
         this.setData({
           'editing.photo': res.tempFiles[0].tempFilePath,

@@ -57,7 +57,7 @@ Page({
 
   choosePhoto() {
     wx.chooseMedia({
-      count: 1, mediaType: ['image'], sourceType: ['album', 'camera'],
+      count: 1, mediaType: ['image'], sizeType: ['compressed'], sourceType: ['album', 'camera'],
       success: res => this.setData({ photo: res.tempFiles[0].tempFilePath })
     });
   },

@@ -7,6 +7,7 @@
 //     createdAt, updatedAt }
 // 申請・承認はなく、体験版を開ける家族がそのまま読み書きする。
 const config = require('../config.js');
+const photoUtil = require('./photo.js');
 
 const SAMPLE_ITEMS = [
   {
@@ -169,8 +170,21 @@ function getOpenId() {
 // 写真をアップロードして保存先を返す（#8）。
 // クラウド時は云存储の fileID、ローカル時は一時パスをそのまま返す
 // （一時パスは再起動で消える。実保存は云开发有効化後）。
+function compressPhoto(tempPath) {
+  if (typeof wx === "undefined" || !wx.compressImage) {
+    return Promise.resolve(tempPath);
+  }
+  return wx.compressImage(photoUtil.compressOptions(tempPath))
+    .then(res => res.tempFilePath || tempPath)
+    .catch(() => tempPath);
+}
+
 function uploadPhoto(tempPath) {
   if (!isCloud()) return Promise.resolve(tempPath);
+  return compressPhoto(tempPath).then(compressedPath => uploadCompressed(compressedPath));
+}
+
+function uploadCompressed(tempPath) {
   const ext = (tempPath.match(/\.(\w+)$/) || [])[1] || 'jpg';
   const cloudPath = 'photos/' + Date.now() + '-' +
     Math.random().toString(36).slice(2, 8) + '.' + ext;
