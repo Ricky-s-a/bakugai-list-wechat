@@ -20,6 +20,7 @@ Page({
     directions: DIRECTIONS,
     direction: 'jp2cn',
     items: [],
+    photoUrls: {},
     visibleItems: [],
     purchasedItems: [],
     notifyEnabled: Boolean(config.subscribeTemplateId),
@@ -43,7 +44,10 @@ Page({
   subscribe() {
     if (this.unsubscribe) return;
     this.unsubscribe = store.subscribeItems(
-      items => this.setData({ items }, () => this.refresh()),
+      items => {
+        this.setData({ items }, () => this.refresh());
+        this.resolvePhotos(items);
+      },
       () => {
         // 再接続を繰り返す間、トーストを連発しない（#73）
         const now = Date.now();
@@ -56,6 +60,18 @@ Page({
   onUnload() {
     if (this.unsubscribe) this.unsubscribe();
     this.unsubscribe = null;
+  },
+
+  // 他人の写真も表示できるよう fileID を一時URLに変換する（#85）
+  resolvePhotos(items) {
+    const ids = items.map(i => i.photo).filter(Boolean);
+    const missing = ids.filter(id => !this.data.photoUrls[id]);
+    if (!missing.length) return;
+    store.resolvePhotoUrls(missing).then(urls => {
+      if (Object.keys(urls).length) {
+        this.setData({ photoUrls: Object.assign({}, this.data.photoUrls, urls) });
+      }
+    });
   },
 
   refresh() {

@@ -9,8 +9,8 @@
     <view class="item swipe-item {{swipe.id === item._id && swipe.dragging ? 'dragging' : ''}}"
           style="transform: translateX({{swipe.id === item._id ? swipe.x : 0}}px)"
           data-id="{{item._id}}" bindtouchstart="onSwipeStart" bindtouchmove="onSwipeMove" bindtouchend="onSwipeEnd">
-    <image wx:if="{{item.photo}}" class="thumb" src="{{item.photo}}"
-           mode="aspectFill" data-url="{{item.photo}}" catchtap="previewPhoto" />
+    <image wx:if="{{item.photo}}" class="thumb" src="{{photoUrls[item.photo] || item.photo}}"
+           mode="aspectFill" data-url="{{photoUrls[item.photo] || item.photo}}" catchtap="previewPhoto" />
     <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}}</view>
       <view wx:if="{{item.memo}}" class="item-sub">{{item.memo}}</view>
@@ -39,8 +39,8 @@
     <view class="item purchased swipe-item {{swipe.id === item._id && swipe.dragging ? 'dragging' : ''}}"
           style="transform: translateX({{swipe.id === item._id ? swipe.x : 0}}px)"
           data-id="{{item._id}}" bindtouchstart="onSwipeStart" bindtouchmove="onSwipeMove" bindtouchend="onSwipeEnd">
-    <image wx:if="{{item.photo}}" class="thumb" src="{{item.photo}}"
-           mode="aspectFill" data-url="{{item.photo}}" catchtap="previewPhoto" />
+    <image wx:if="{{item.photo}}" class="thumb" src="{{photoUrls[item.photo] || item.photo}}"
+           mode="aspectFill" data-url="{{photoUrls[item.photo] || item.photo}}" catchtap="previewPhoto" />
     <view class="item-main" data-id="{{item._id}}" bindtap="openEdit">
       <view class="item-name">{{item.name}}</view>
       <view wx:if="{{item.memo}}" class="item-sub">{{item.memo}}</view>
@@ -115,8 +115,8 @@
     <view class="field">
       <view class="field-label">照片</view>
       <view class="photo-button" data-target="edit" bindtap="choosePhoto">＋ 照片</view>
-      <image wx:if="{{editing.photo}}" class="thumb" src="{{editing.photo}}"
-             mode="aspectFill" data-url="{{editing.photo}}" bindtap="previewPhoto" />
+      <image wx:if="{{editing.photo}}" class="thumb" src="{{photoUrls[editing.photo] || editing.photo}}"
+             mode="aspectFill" data-url="{{photoUrls[editing.photo] || editing.photo}}" bindtap="previewPhoto" />
       <view wx:if="{{editing.photo}}" class="photo-delete" bindtap="removePhoto">删除照片</view>
     </view>
     <view class="field">
