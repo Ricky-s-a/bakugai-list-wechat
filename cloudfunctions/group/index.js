@@ -57,9 +57,9 @@ function publicMember(member, selfOpenid) {
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   // login関数が再デプロイ後に起動失敗するため相乗り（#94）
-  if (event.action === openid) return { openid: OPENID };
-  if (event.action === photoUrls) {
-    const valid = (event.fileList || []).filter(id => typeof id === string && id.startsWith(cloud://));
+  if (event.action === 'openid') return { openid: OPENID };
+  if (event.action === 'photoUrls') {
+    const valid = (event.fileList || []).filter(id => typeof id === 'string' && id.startsWith('cloud://'));
     if (!valid.length) return { urls: {} };
     const res = await cloud.getTempFileURL({ fileList: valid });
     const urls = {};
