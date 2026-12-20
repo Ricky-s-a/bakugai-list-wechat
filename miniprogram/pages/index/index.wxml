@@ -15,6 +15,7 @@
       <view class="item-name">{{item.name}}</view>
       <view wx:if="{{item.memo}}" class="item-sub">{{item.memo}}</view>
       <view wx:if="{{item.requestedPrice}}" class="item-sub">约 {{item.requestedPrice}}{{directions[direction].currency}}</view>
+      <view wx:if="{{item.dateLabel}}" class="item-sub">{{item.dateLabel}}</view>
     </view>
     <view class="steppers">
       <view class="stepper">
@@ -45,6 +46,7 @@
       <view class="item-name">{{item.name}}</view>
       <view wx:if="{{item.memo}}" class="item-sub">{{item.memo}}</view>
       <view wx:if="{{item.purchasedPrice}}" class="item-sub">{{item.purchasedPrice}}{{directions[direction].currency}}</view>
+      <view wx:if="{{item.dateLabel}}" class="item-sub">{{item.dateLabel}}</view>
     </view>
     <view class="steppers">
       <view class="stepper">
